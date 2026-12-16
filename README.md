@@ -42,8 +42,8 @@ Requires **Node.js `>=22.18`**.
 ### 1. Launch the Local Web Studio (Material Design 3)
 
 ```sh
-npm install
-npm run dev
+pnpm install
+pnpm dev
 # Open http://localhost:3000
 ```
 
@@ -53,26 +53,26 @@ Inside the Web Studio you can:
 - **Graphboard**：VALS-inspired interactive **Pareto Frontier** view (`EFFICIENT` / `INEFFICIENT` quadrants, `LOWEST COST` / `BEST PERFORMANCE` reference lines, zoom/reset controls) + 4-track comparative bar chart.
 - **报告与产物（Run Inspector）**：Paired A/B **McNemar** significance comparison, failure taxonomy breakdown, per-task constraint table, and live **4-panel SVG Architectural Blueprint** & **Multi-View PNG** previews.
 
-### 2. Zero-Dependency CLI (No `npm install` Required)
+### 2. Zero-Dependency CLI (No `pnpm install` Required)
 
 ```sh
 # Validate all 32 tasks + SHA-256 manifest + planted defects + gold 100% + anti-gaming
-npm run validate
+pnpm validate
 
 # Run offline reference & naive baselines with isolated worker sandbox
-npm run eval:ref
-npm run eval:naive
+pnpm eval:ref
+pnpm eval:naive
 
 # Generate Markdown leaderboard & camera-ready LaTeX tables
-npm run leaderboard
-npm run export-latex
+pnpm leaderboard
+pnpm export-latex
 
 # Dry-run declarative multi-config ablation matrix
-npm run matrix:dry
+pnpm matrix:dry
 
 # Run strict TypeScript check & 31-test Vitest suite
-npm run typecheck
-npm test
+pnpm typecheck
+pnpm test
 ```
 
 ## Docker Usage (CLI Runtime)

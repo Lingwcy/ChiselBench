@@ -12,24 +12,29 @@ jobs:
     steps:
       - uses: actions/checkout@v4
 
+      - uses: pnpm/action-setup@v4
+        with:
+          version: 11
+
       - uses: actions/setup-node@v4
         with:
           node-version: "22"
+          cache: "pnpm"
 
       - name: Zero-dependency CLI dataset integrity audit
-        run: npm run validate
+        run: node --no-warnings --experimental-strip-types packages/bench/src/cli.ts validate
 
       - name: Dry-run declarative experiment matrix
-        run: npm run matrix:dry
+        run: node --no-warnings --experimental-strip-types packages/bench/src/cli.ts matrix --config=packages/bench/experiments/baseline-matrix.json --dry-run
 
       - name: Install Monorepo workspaces
-        run: npm install
+        run: pnpm install
 
-      - name: Typecheck benchmark core
-        run: npm run typecheck
+      - name: Typecheck benchmark core & web studio
+        run: pnpm typecheck
 
       - name: Run Vitest regression suite
-        run: npm test
+        run: pnpm test
 
       - name: Build Next.js Local Studio
-        run: npm run build:web
+        run: pnpm build:web

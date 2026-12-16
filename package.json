@@ -5,24 +5,20 @@
   "description": "ChiselBench v1.0 Monorepo — Verifiable 3D Architectural Benchmark Engine + Material Design 3 Local Web Studio",
   "license": "MIT",
   "type": "module",
-  "workspaces": [
-    "packages/*",
-    "apps/*"
-  ],
   "engines": {
     "node": ">=22.18.0"
   },
   "scripts": {
-    "dev": "npm --workspace=@chisel-bench/web run dev",
-    "build:web": "npm --workspace=@chisel-bench/web run build",
-    "start:web": "npm --workspace=@chisel-bench/web run start",
+    "dev": "pnpm --filter @chisel-bench/web dev",
+    "build:web": "pnpm --filter @chisel-bench/web build",
+    "start:web": "pnpm --filter @chisel-bench/web start",
     "validate": "node --no-warnings --experimental-strip-types packages/bench/src/cli.ts validate",
     "eval:ref": "node --no-warnings --experimental-strip-types packages/bench/src/cli.ts eval --baseline=reference --isolated --concurrency=4 --run-dir=runs/baseline_reference --export-artifacts",
     "eval:naive": "node --no-warnings --experimental-strip-types packages/bench/src/cli.ts eval --baseline=naive --run-dir=runs/baseline_naive",
     "matrix:dry": "node --no-warnings --experimental-strip-types packages/bench/src/cli.ts matrix --config=packages/bench/experiments/baseline-matrix.json --dry-run",
     "leaderboard": "node --no-warnings --experimental-strip-types packages/bench/src/cli.ts leaderboard --runs-dir=runs --output=runs/leaderboard.md",
     "export-latex": "node --no-warnings --experimental-strip-types packages/bench/src/cli.ts export-latex --runs-dir=runs --output=runs/tables.tex",
-    "typecheck": "npm --workspace=@chisel-bench/core run typecheck",
-    "test": "npm --workspace=@chisel-bench/core run test"
+    "typecheck": "pnpm --filter @chisel-bench/core typecheck && pnpm --filter @chisel-bench/web typecheck",
+    "test": "pnpm --filter @chisel-bench/core test"
   }
 }
