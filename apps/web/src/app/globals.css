@@ -785,20 +785,19 @@ textarea {
   line-height: 1.6;
 }
 
-/* VALS Graphboard Canvas (Clean Dotted Surface, No Heavy Frame) */
-.vals-canvas-wrap {
+/* ChiselBench Graphboard Surface (Clean MD3 Tonal Container, Zero Harsh Frame) */
+.graph-surface {
   position: relative;
   border-radius: var(--md-shape-xl);
-  background-color: #f7f7f5;
-  background-image: radial-gradient(rgba(18, 19, 22, 0.14) 1px, transparent 1px);
-  background-size: 18px 18px;
+  background: var(--md-surface-container-low);
+  padding: 14px;
   overflow: hidden;
 }
 
 .vals-controls {
   position: absolute;
-  right: 16px;
-  bottom: 16px;
+  right: 22px;
+  bottom: 22px;
   display: flex;
   gap: 2px;
   background: rgba(255, 255, 255, 0.92);

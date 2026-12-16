@@ -3,30 +3,132 @@
 import { useMemo, useState } from "react";
 import { RotateCcw, ZoomIn, ZoomOut } from "lucide-react";
 import type { RunListItem, TrackName } from "@/lib/types";
-import { Button, IconButton, SegmentedButton } from "./md3";
+import { Button, IconButton, SegmentedButton, SelectMenu } from "./md3";
 
-type AxisPreset = "composite_vs_cost" | "pass_vs_cost" | "ags_vs_pass";
+type MetricKey = "fcs" | "ags" | "elp" | "tsi" | "strictPass" | "composite" | "cost";
+
+interface MetricDef {
+  readonly key: MetricKey;
+  readonly shortLabel: string;
+  readonly axisLabel: string;
+  readonly unit: "%" | "pts" | "$";
+  readonly lowerIsBetter?: boolean;
+  readonly getValue: (run: RunListItem) => number;
+  readonly format: (v: number) => string;
+}
+
+const METRICS: Record<MetricKey, MetricDef> = {
+  fcs: {
+    key: "fcs",
+    shortLabel: "功能合规 FCS",
+    axisLabel: "功能与约束合规率 FCS (0–100)",
+    unit: "pts",
+    getValue: (r) => r.summary.overall.meanFcs,
+    format: (v) => v.toFixed(1),
+  },
+  ags: {
+    key: "ags",
+    shortLabel: "建筑美学 AGS",
+    axisLabel: "建筑几何精致度 AGS (0–100)",
+    unit: "pts",
+    getValue: (r) => r.summary.overall.meanAgs ?? 0,
+    format: (v) => v.toFixed(1),
+  },
+  elp: {
+    key: "elp",
+    shortLabel: "空间布局 ELP",
+    axisLabel: "空间布局与编辑精度 ELP (0–100)",
+    unit: "pts",
+    getValue: (r) => r.summary.overall.meanElp ?? 0,
+    format: (v) => v.toFixed(1),
+  },
+  tsi: {
+    key: "tsi",
+    shortLabel: "结构完整 TSI",
+    axisLabel: "物理结构完整性 TSI (0–100)",
+    unit: "pts",
+    getValue: (r) => r.summary.overall.meanTsi,
+    format: (v) => v.toFixed(1),
+  },
+  strictPass: {
+    key: "strictPass",
+    shortLabel: "严格通过率",
+    axisLabel: "严格门禁通过率 Strict Pass (%)",
+    unit: "%",
+    getValue: (r) => r.summary.overall.strictPassRate,
+    format: (v) => `${v.toFixed(1)}%`,
+  },
+  composite: {
+    key: "composite",
+    shortLabel: "综合评分",
+    axisLabel: "ChiselBench 综合评分 Composite (0–100)",
+    unit: "pts",
+    getValue: (r) => r.summary.overall.meanComposite,
+    format: (v) => v.toFixed(1),
+  },
+  cost: {
+    key: "cost",
+    shortLabel: "估算成本",
+    axisLabel: "单轮估算推理成本 (USD)",
+    unit: "$",
+    lowerIsBetter: true,
+    getValue: (r) => r.estimatedCostUsd,
+    format: (v) => (v > 0 ? `$${v.toFixed(4)}` : "$0.00"),
+  },
+};
+
+type PresetId = "fcs_composite" | "ags_pass" | "elp_ags" | "cost_composite";
+
+const PRESETS: Record<
+  PresetId,
+  { readonly label: string; readonly x: MetricKey; readonly y: MetricKey; readonly targetCorner: string }
+> = {
+  fcs_composite: {
+    label: "合规 × 综合",
+    x: "fcs",
+    y: "composite",
+    targetCorner: "ARCHITECTURAL FRONTIER",
+  },
+  ags_pass: {
+    label: "美学 × 通过率",
+    x: "ags",
+    y: "strictPass",
+    targetCorner: "HIGH CRAFT · STRICT PASS",
+  },
+  elp_ags: {
+    label: "布局 × 美学",
+    x: "elp",
+    y: "ags",
+    targetCorner: "SPATIAL MASTERY",
+  },
+  cost_composite: {
+    label: "成本 × 综合",
+    x: "cost",
+    y: "composite",
+    targetCorner: "COST-EFFICIENT FRONTIER",
+  },
+};
 
 type PlotPoint = {
   readonly run: RunListItem;
   readonly x: number;
   readonly y: number;
   readonly isPareto: boolean;
-  readonly badge: { readonly text: string; readonly bg: string; readonly fg: string };
+  readonly style: { readonly abbr: string; readonly color: string; readonly soft: string };
 };
 
-function providerBadge(label: string): { text: string; bg: string; fg: string } {
+function modelStyle(label: string): { abbr: string; color: string; soft: string } {
   const lower = label.toLowerCase();
-  if (lower.includes("gemini")) return { text: "G", bg: "#e8f0fe", fg: "#1a73e8" };
+  if (lower.includes("gemini")) return { abbr: "G", color: "#1a73e8", soft: "#e8f0fe" };
   if (lower.includes("gpt") || lower.includes("o1") || lower.includes("o3"))
-    return { text: "OA", bg: "#121316", fg: "#ffffff" };
-  if (lower.includes("claude")) return { text: "A\\", bg: "#f6dfd4", fg: "#8a3b12" };
-  if (lower.includes("deepseek")) return { text: "DS", bg: "#e6f0ff", fg: "#2557d6" };
-  if (lower.includes("qwen")) return { text: "QW", bg: "#efe6ff", fg: "#6d28d9" };
+    return { abbr: "OA", color: "#121316", soft: "#e7eaef" };
+  if (lower.includes("claude")) return { abbr: "C", color: "#c2591a", soft: "#fbe9df" };
+  if (lower.includes("deepseek")) return { abbr: "DS", color: "#2563eb", soft: "#e8efff" };
+  if (lower.includes("qwen")) return { abbr: "QW", color: "#7c3aed", soft: "#f1e8ff" };
   if (lower.includes("reference") || lower.includes("gold"))
-    return { text: "★", bg: "#e6f4ea", fg: "#137333" };
-  if (lower.includes("naive")) return { text: "□", bg: "#e7eaef", fg: "#5f6368" };
-  return { text: label.slice(0, 2).toUpperCase(), bg: "#e7eaef", fg: "#121316" };
+    return { abbr: "★", color: "#137333", soft: "#e6f4ea" };
+  if (lower.includes("naive")) return { abbr: "□", color: "#5f6368", soft: "#f0f2f5" };
+  return { abbr: label.slice(0, 2).toUpperCase(), color: "#121316", soft: "#eef0f4" };
 }
 
 function computeParetoIds(
@@ -47,36 +149,47 @@ function computeParetoIds(
   return frontier;
 }
 
-const TRACK_LABELS: Record<TrackName, string> = {
-  arch_gen: "Arch Gen",
-  spatial_repair: "Spatial Repair",
-  modular_edit: "Modular Edit",
-  organic_sculpt: "Organic Sculpt",
-};
+const TRACK_META: ReadonlyArray<{ readonly key: TrackName; readonly label: string; readonly sub: string }> = [
+  { key: "arch_gen", label: "Arch Gen", sub: "从零建筑生成" },
+  { key: "spatial_repair", label: "Spatial Repair", sub: "空间结构修复" },
+  { key: "modular_edit", label: "Modular Edit", sub: "模块化精准编辑" },
+  { key: "organic_sculpt", label: "Organic Sculpt", sub: "有机体素雕塑" },
+];
 
 export function GraphboardView(props: {
   readonly runs: readonly RunListItem[];
   readonly onInspectRun: (runId: string) => void;
 }) {
-  const [preset, setPreset] = useState<AxisPreset>("composite_vs_cost");
+  const [preset, setPreset] = useState<PresetId>("fcs_composite");
+  const [xKey, setXKey] = useState<MetricKey>("fcs");
+  const [yKey, setYKey] = useState<MetricKey>("composite");
   const [includeBaselines, setIncludeBaselines] = useState(true);
   const [zoom, setZoom] = useState(1);
   const [hovered, setHovered] = useState<PlotPoint | null>(null);
+
+  const handlePresetChange = (id: PresetId) => {
+    setPreset(id);
+    setXKey(PRESETS[id].x);
+    setYKey(PRESETS[id].y);
+    setZoom(1);
+  };
+
+  const xDef = METRICS[xKey];
+  const yDef = METRICS[yKey];
+  const minimizeX = Boolean(xDef.lowerIsBetter);
 
   const visibleRuns = useMemo(
     () => props.runs.filter((r) => includeBaselines || !r.isBaseline),
     [props.runs, includeBaselines],
   );
 
-  const minimizeX = preset !== "ags_vs_pass";
-
-  const { points, frontierLine, maxX, minY, maxY, bestY, lowestX } = useMemo(() => {
-    const raw = visibleRuns.map((run) => {
-      const o = run.summary.overall;
-      const x = preset === "ags_vs_pass" ? (o.meanAgs ?? 0) : run.estimatedCostUsd;
-      const y = preset === "composite_vs_cost" ? o.meanComposite : o.strictPassRate;
-      return { id: run.runId, run, x, y };
-    });
+  const { points, frontierLine, maxX, maxY, xTicks, yTicks } = useMemo(() => {
+    const raw = visibleRuns.map((run) => ({
+      id: run.runId,
+      run,
+      x: xDef.getValue(run),
+      y: yDef.getValue(run),
+    }));
 
     const paretoSet = computeParetoIds(raw, minimizeX);
     const pts: PlotPoint[] = raw.map((item) => ({
@@ -84,76 +197,116 @@ export function GraphboardView(props: {
       x: item.x,
       y: item.y,
       isPareto: paretoSet.has(item.id),
-      badge: providerBadge(item.run.summary.label),
+      style: modelStyle(item.run.summary.label),
     }));
 
     const frontier = pts.filter((p) => p.isPareto).sort((a, b) => a.x - b.x);
-    const rawMaxX = Math.max(...pts.map((p) => p.x), preset === "ags_vs_pass" ? 100 : 0.1);
-    const paddedMaxX = preset === "ags_vs_pass" ? 100 : Math.max(0.05, rawMaxX * 1.25);
+
+    const computedMaxX =
+      xDef.unit === "$"
+        ? Math.max(0.04, Math.max(...pts.map((p) => p.x), 0.01) * 1.25) / zoom
+        : 100 / zoom;
+    const computedMaxY =
+      yDef.unit === "$"
+        ? Math.max(0.04, Math.max(...pts.map((p) => p.y), 0.01) * 1.25)
+        : 100;
+
+    const xt =
+      xDef.unit === "$"
+        ? [0, 0.25, 0.5, 0.75, 1].map((t) => t * computedMaxX)
+        : [0, 20, 40, 60, 80, 100].filter((v) => v <= computedMaxX + 0.1);
+    const yt =
+      yDef.unit === "$"
+        ? [0, 0.25, 0.5, 0.75, 1].map((t) => t * computedMaxY)
+        : [0, 20, 40, 60, 80, 100];
 
     return {
       points: pts,
       frontierLine: frontier,
-      maxX: paddedMaxX / zoom,
-      minY: 0,
-      maxY: 105,
-      bestY: pts.length > 0 ? Math.max(...pts.map((p) => p.y)) : 100,
-      lowestX: pts.length > 0 ? Math.min(...pts.map((p) => p.x)) : 0,
+      maxX: computedMaxX,
+      maxY: computedMaxY,
+      xTicks: xt,
+      yTicks: yt,
     };
-  }, [visibleRuns, preset, minimizeX, zoom]);
+  }, [visibleRuns, xDef, yDef, minimizeX, zoom]);
 
-  const W = 980;
+  // Generous coordinate layout with dedicated inner safe zone so 0 and 100 never touch axes or clip
+  const W = 960;
   const H = 460;
-  const padL = 58;
-  const padR = 32;
-  const padT = 32;
-  const padB = 44;
-  const plotW = W - padL - padR;
-  const plotH = H - padT - padB;
+  const padL = 76;
+  const padR = 48;
+  const padT = 40;
+  const padB = 64;
+  const innerX = 28;
+  const innerY = 24;
 
-  const sx = (val: number) => padL + (Math.min(val, maxX) / Math.max(1e-6, maxX)) * plotW;
-  const sy = (val: number) => padT + (1 - (val - minY) / (maxY - minY)) * plotH;
+  const plotL = padL;
+  const plotR = W - padR;
+  const plotT = padT;
+  const plotB = H - padB;
 
-  const midX = padL + plotW * 0.5;
-  const midY = padT + plotH * 0.48;
+  const dataL = plotL + innerX;
+  const dataR = plotR - innerX;
+  const dataT = plotT + innerY;
+  const dataB = plotB - innerY;
 
-  const xTicks = [0, 0.25, 0.5, 0.75, 1].map((t) => t * maxX);
-  const yTicks = [0, 25, 50, 75, 100];
+  const sx = (val: number) => dataL + (Math.min(Math.max(val, 0), maxX) / Math.max(1e-6, maxX)) * (dataR - dataL);
+  const sy = (val: number) => dataB - (Math.min(Math.max(val, 0), maxY) / Math.max(1e-6, maxY)) * (dataB - dataT);
 
-  const tracks: readonly TrackName[] = [
-    "arch_gen",
-    "spatial_repair",
-    "modular_edit",
-    "organic_sculpt",
-  ];
-  const barColors = ["#137333", "#1a73e8", "#7c3aed", "#d93025", "#e37400", "#5f6368"];
+  const metricOptions = Object.values(METRICS).map((m) => ({
+    value: m.key,
+    label: m.shortLabel,
+  }));
+
+  const targetCornerLabel =
+    PRESETS[preset].x === xKey && PRESETS[preset].y === yKey
+      ? PRESETS[preset].targetCorner
+      : minimizeX
+        ? "OPTIMAL FRONTIER"
+        : "TOP-RIGHT FRONTIER";
 
   return (
-    <div style={{ display: "flex", flexDirection: "column", gap: 36 }}>
+    <div style={{ display: "flex", flexDirection: "column", gap: 40 }}>
       <section>
+        {/* Header & Controls */}
         <div
           style={{
             display: "flex",
             justifyContent: "space-between",
             alignItems: "center",
             flexWrap: "wrap",
-            gap: 14,
-            marginBottom: 18,
+            gap: 12,
+            marginBottom: 16,
           }}
         >
-          <h2 style={{ fontSize: 22, fontWeight: 600, letterSpacing: "-0.02em" }}>
-            Pareto Graphboard
-          </h2>
-
-          <div style={{ display: "flex", alignItems: "center", flexWrap: "wrap", gap: 10 }}>
-            <SegmentedButton
+          <div style={{ display: "flex", alignItems: "center", gap: 14, flexWrap: "wrap" }}>
+            <h2 style={{ fontSize: 22, fontWeight: 600, letterSpacing: "-0.02em" }}>
+              Graphboard
+            </h2>
+            <SegmentedButton<PresetId>
               value={preset}
-              onChange={setPreset}
+              onChange={handlePresetChange}
               options={[
-                { value: "composite_vs_cost", label: "Composite / Cost" },
-                { value: "pass_vs_cost", label: "Pass % / Cost" },
-                { value: "ags_vs_pass", label: "Pass % / AGS" },
+                { value: "fcs_composite", label: PRESETS.fcs_composite.label },
+                { value: "ags_pass", label: PRESETS.ags_pass.label },
+                { value: "elp_ags", label: PRESETS.elp_ags.label },
+                { value: "cost_composite", label: PRESETS.cost_composite.label },
               ]}
+            />
+          </div>
+
+          <div style={{ display: "flex", alignItems: "center", gap: 8, flexWrap: "wrap" }}>
+            <SelectMenu<MetricKey>
+              value={xKey}
+              onChange={setXKey}
+              align="right"
+              options={metricOptions.map((o) => ({ ...o, label: `X · ${o.label}` }))}
+            />
+            <SelectMenu<MetricKey>
+              value={yKey}
+              onChange={setYKey}
+              align="right"
+              options={metricOptions.map((o) => ({ ...o, label: `Y · ${o.label}` }))}
             />
             <Button
               variant={includeBaselines ? "tonal" : "text"}
@@ -165,168 +318,188 @@ export function GraphboardView(props: {
           </div>
         </div>
 
-        <div className="vals-canvas-wrap">
+        {/* Clean MD3 Scientific Scatter Plot */}
+        <div className="graph-surface">
           <svg
             viewBox={`0 0 ${W} ${H}`}
             style={{ width: "100%", height: "auto", display: "block" }}
             role="img"
-            aria-label="ChiselBench Pareto Frontier Graphboard"
+            aria-label="ChiselBench Architectural Capability Graphboard"
           >
-            {minimizeX ? (
-              <>
-                <rect
-                  x={padL}
-                  y={padT}
-                  width={midX - padL}
-                  height={midY - padT}
-                  fill="rgba(19, 115, 51, 0.075)"
-                />
-                <text
-                  x={midX - 10}
-                  y={padT + 18}
-                  textAnchor="end"
-                  fill="#137333"
-                  fontSize="10.5"
-                  fontFamily="var(--font-mono)"
-                  fontWeight="600"
-                  letterSpacing="0.08em"
-                >
-                  EFFICIENT
-                </text>
-                <rect
-                  x={midX}
-                  y={midY}
-                  width={padL + plotW - midX}
-                  height={padT + plotH - midY}
-                  fill="rgba(197, 34, 31, 0.055)"
-                />
-                <text
-                  x={midX + 10}
-                  y={padT + plotH - 10}
-                  textAnchor="start"
-                  fill="#9b1c1c"
-                  fontSize="10.5"
-                  fontFamily="var(--font-mono)"
-                  fontWeight="600"
-                  letterSpacing="0.08em"
-                >
-                  INEFFICIENT
-                </text>
-              </>
-            ) : (
-              <>
-                <rect
-                  x={midX}
-                  y={padT}
-                  width={padL + plotW - midX}
-                  height={midY - padT}
-                  fill="rgba(19, 115, 51, 0.075)"
-                />
-                <text
-                  x={padL + plotW - 10}
-                  y={padT + 18}
-                  textAnchor="end"
-                  fill="#137333"
-                  fontSize="10.5"
-                  fontFamily="var(--font-mono)"
-                  fontWeight="600"
-                  letterSpacing="0.08em"
-                >
-                  HIGH CRAFT
-                </text>
-              </>
-            )}
-
-            <line x1={padL} y1={padT + plotH} x2={padL + plotW} y2={padT + plotH} stroke="rgba(18,19,22,0.12)" />
-            <line x1={padL} y1={padT} x2={padL} y2={padT + plotH} stroke="rgba(18,19,22,0.12)" />
-
-            {points.length > 0 && (
-              <>
-                <line
-                  x1={padL}
-                  y1={sy(bestY)}
-                  x2={padL + plotW}
-                  y2={sy(bestY)}
-                  stroke="rgba(18,19,22,0.22)"
-                  strokeDasharray="4 4"
-                />
-                <text
-                  x={padL + plotW - 6}
-                  y={sy(bestY) - 6}
-                  textAnchor="end"
-                  fill="#5f6368"
-                  fontSize="10"
-                  fontFamily="var(--font-mono)"
-                >
-                  BEST {bestY.toFixed(1)}
-                </text>
-
-                {minimizeX && (
-                  <>
-                    <line
-                      x1={sx(lowestX)}
-                      y1={padT}
-                      x2={sx(lowestX)}
-                      y2={padT + plotH}
-                      stroke="rgba(18,19,22,0.22)"
-                      strokeDasharray="4 4"
-                    />
-                    <text
-                      x={sx(lowestX) - 6}
-                      y={padT + plotH - 12}
-                      transform={`rotate(-90 ${sx(lowestX) - 6} ${padT + plotH - 12})`}
-                      fill="#5f6368"
-                      fontSize="10"
-                      fontFamily="var(--font-mono)"
-                    >
-                      LOWEST COST
-                    </text>
-                  </>
-                )}
-              </>
-            )}
-
-            {yTicks.map((tick) => (
-              <text
-                key={tick}
-                x={padL - 10}
-                y={sy(tick) + 4}
-                textAnchor="end"
-                fill="#5f6368"
-                fontSize="11"
-                fontFamily="var(--font-mono)"
+            <defs>
+              <radialGradient
+                id="cb-target-glow"
+                cx={minimizeX ? "0%" : "100%"}
+                cy="0%"
+                r="65%"
               >
-                {preset === "composite_vs_cost" ? tick : `${tick}%`}
-              </text>
-            ))}
+                <stop offset="0%" stopColor="#137333" stopOpacity="0.10" />
+                <stop offset="55%" stopColor="#137333" stopOpacity="0.03" />
+                <stop offset="100%" stopColor="#137333" stopOpacity="0" />
+              </radialGradient>
+              <filter id="cb-node-shadow" x="-30%" y="-30%" width="160%" height="160%">
+                <feDropShadow dx="0" dy="2" stdDeviation="3" floodColor="#121316" floodOpacity="0.10" />
+              </filter>
+            </defs>
 
-            {xTicks.map((tick, i) => (
-              <text
-                key={i}
-                x={sx(tick)}
-                y={padT + plotH + 22}
-                textAnchor="middle"
-                fill="#5f6368"
-                fontSize="11"
-                fontFamily="var(--font-mono)"
-              >
-                {preset === "ags_vs_pass" ? tick.toFixed(0) : `$${tick.toFixed(3)}`}
-              </text>
-            ))}
+            {/* Plot Area Soft Target Corner Glow (Zero harsh rectangle blocks) */}
+            <rect
+              x={plotL}
+              y={plotT}
+              width={plotR - plotL}
+              height={plotB - plotT}
+              rx={16}
+              fill="#ffffff"
+            />
+            <rect
+              x={plotL}
+              y={plotT}
+              width={plotR - plotL}
+              height={plotB - plotT}
+              rx={16}
+              fill="url(#cb-target-glow)"
+            />
 
+            {/* Subtle Horizontal & Vertical Hairline Grid */}
+            {yTicks.map((tick) => {
+              const py = sy(tick);
+              return (
+                <g key={`y-${tick}`}>
+                  <line
+                    x1={plotL + 12}
+                    y1={py}
+                    x2={plotR - 12}
+                    y2={py}
+                    stroke="rgba(18, 19, 22, 0.055)"
+                    strokeWidth="1"
+                  />
+                  <text
+                    x={plotL - 12}
+                    y={py + 4}
+                    textAnchor="end"
+                    fill="#80868b"
+                    fontSize="11.5"
+                    fontFamily="var(--font-mono)"
+                  >
+                    {yDef.unit === "$" ? `$${tick.toFixed(2)}` : yDef.unit === "%" ? `${tick}%` : tick}
+                  </text>
+                </g>
+              );
+            })}
+
+            {xTicks.map((tick, idx) => {
+              const px = sx(tick);
+              return (
+                <g key={`x-${idx}`}>
+                  <line
+                    x1={px}
+                    y1={plotT + 12}
+                    x2={px}
+                    y2={plotB - 12}
+                    stroke="rgba(18, 19, 22, 0.045)"
+                    strokeWidth="1"
+                  />
+                  <text
+                    x={px}
+                    y={plotB + 22}
+                    textAnchor="middle"
+                    fill="#80868b"
+                    fontSize="11.5"
+                    fontFamily="var(--font-mono)"
+                  >
+                    {xDef.unit === "$"
+                      ? `$${tick.toFixed(3)}`
+                      : xDef.unit === "%"
+                        ? `${tick}%`
+                        : tick}
+                  </text>
+                </g>
+              );
+            })}
+
+            {/* Quiet Target Corner Label */}
+            <text
+              x={minimizeX ? plotL + 18 : plotR - 18}
+              y={plotT + 22}
+              textAnchor={minimizeX ? "start" : "end"}
+              fill="#137333"
+              opacity="0.72"
+              fontSize="10.5"
+              fontFamily="var(--font-mono)"
+              fontWeight="600"
+              letterSpacing="0.09em"
+            >
+              {targetCornerLabel}
+            </text>
+
+            {/* Axis Titles */}
+            <text
+              x={(plotL + plotR) / 2}
+              y={H - 14}
+              textAnchor="middle"
+              fill="#5f6368"
+              fontSize="12"
+              fontWeight="500"
+            >
+              {xDef.axisLabel}
+            </text>
+            <text
+              x={20}
+              y={(plotT + plotB) / 2}
+              transform={`rotate(-90 20 ${(plotT + plotB) / 2})`}
+              textAnchor="middle"
+              fill="#5f6368"
+              fontSize="12"
+              fontWeight="500"
+            >
+              {yDef.axisLabel}
+            </text>
+
+            {/* Smooth Pareto Frontier Curve */}
             {frontierLine.length > 1 && (
               <polyline
                 fill="none"
                 stroke="#137333"
-                strokeWidth="1.75"
+                strokeOpacity="0.45"
+                strokeWidth="2"
+                strokeDasharray="5 5"
                 points={frontierLine.map((p) => `${sx(p.x)},${sy(p.y)}`).join(" ")}
               />
             )}
 
+            {/* Interactive Hover Crosshairs */}
+            {hovered && (
+              <g pointerEvents="none">
+                <line
+                  x1={sx(hovered.x)}
+                  y1={sy(hovered.y)}
+                  x2={sx(hovered.x)}
+                  y2={plotB}
+                  stroke={hovered.style.color}
+                  strokeOpacity="0.35"
+                  strokeDasharray="3 3"
+                />
+                <line
+                  x1={plotL}
+                  y1={sy(hovered.y)}
+                  x2={sx(hovered.x)}
+                  y2={sy(hovered.y)}
+                  stroke={hovered.style.color}
+                  strokeOpacity="0.35"
+                  strokeDasharray="3 3"
+                />
+              </g>
+            )}
+
+            {/* Model Nodes with Smart Anti-Clip Label Placement */}
             {points.map((pt) => {
               const cx = sx(pt.x);
               const cy = sy(pt.y);
               const isHov = hovered?.run.runId === pt.run.runId;
+              const nearRight = cx > dataR - 110;
+              const labelX = nearRight ? cx - 22 : cx + 22;
+              const labelAnchor = nearRight ? "end" : "start";
+
               return (
                 <g
                   key={pt.run.runId}
@@ -335,107 +508,215 @@ export function GraphboardView(props: {
                   onMouseLeave={() => setHovered(null)}
                   onClick={() => props.onInspectRun(pt.run.runId)}
                 >
-                  <rect
-                    x={cx - 15}
-                    y={cy - 15}
-                    width={30}
-                    height={30}
-                    rx={7}
-                    fill={pt.isPareto ? "#ffffff" : pt.badge.bg}
-                    stroke={pt.isPareto ? "#137333" : isHov ? "#1a73e8" : "rgba(18,19,22,0.12)"}
-                    strokeWidth={pt.isPareto || isHov ? 1.8 : 1}
+                  {isHov && (
+                    <circle
+                      cx={cx}
+                      cy={cy}
+                      r={24}
+                      fill={pt.style.color}
+                      fillOpacity="0.10"
+                    />
+                  )}
+                  <circle
+                    cx={cx}
+                    cy={cy}
+                    r={isHov ? 17 : 15}
+                    fill="#ffffff"
+                    stroke={pt.isPareto ? pt.style.color : "rgba(18,19,22,0.16)"}
+                    strokeWidth={pt.isPareto || isHov ? 2.2 : 1.2}
+                    filter="url(#cb-node-shadow)"
+                  />
+                  <circle
+                    cx={cx}
+                    cy={cy}
+                    r={11.5}
+                    fill={pt.style.soft}
                   />
                   <text
                     x={cx}
-                    y={cy + 4}
+                    y={cy + 3.8}
                     textAnchor="middle"
-                    fill={pt.isPareto ? "#121316" : pt.badge.fg}
-                    fontSize="11"
+                    fill={pt.style.color}
+                    fontSize="10.5"
                     fontWeight="700"
                     fontFamily="var(--font-mono)"
                   >
-                    {pt.badge.text}
+                    {pt.style.abbr}
                   </text>
+
                   <text
-                    x={cx}
-                    y={cy - 21}
-                    textAnchor="middle"
+                    x={labelX}
+                    y={cy - 2}
+                    textAnchor={labelAnchor}
                     fill="#121316"
-                    fontSize="11.5"
-                    fontWeight={pt.isPareto ? "600" : "500"}
+                    fontSize="12.5"
+                    fontWeight={pt.isPareto || isHov ? "600" : "500"}
                   >
                     {pt.run.summary.label}
+                  </text>
+                  <text
+                    x={labelX}
+                    y={cy + 13}
+                    textAnchor={labelAnchor}
+                    fill="#80868b"
+                    fontSize="10.5"
+                    fontFamily="var(--font-mono)"
+                  >
+                    {xDef.format(pt.x)} · {yDef.format(pt.y)}
                   </text>
                 </g>
               );
             })}
           </svg>
 
+          {/* Floating Hover Inspector Pill */}
           {hovered && (
             <div
               style={{
                 position: "absolute",
-                left: 16,
-                bottom: 16,
-                background: "rgba(255,255,255,0.95)",
-                backdropFilter: "blur(10px)",
+                left: 20,
+                bottom: 20,
+                background: "rgba(255, 255, 255, 0.96)",
+                backdropFilter: "blur(12px)",
                 borderRadius: 16,
                 padding: "12px 16px",
                 boxShadow: "var(--md-elev-3)",
-                minWidth: 230,
+                minWidth: 240,
                 fontSize: 12.5,
               }}
             >
-              <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", gap: 12, marginBottom: 8 }}>
+              <div
+                style={{
+                  display: "flex",
+                  justifyContent: "space-between",
+                  alignItems: "center",
+                  gap: 10,
+                  marginBottom: 8,
+                }}
+              >
                 <strong>{hovered.run.summary.label}</strong>
-                {hovered.isPareto && <span className="pill pill-pass">Pareto</span>}
+                {hovered.isPareto && <span className="pill pill-pass">Frontier</span>}
               </div>
-              <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: "4px 14px", color: "var(--md-on-surface-variant)" }} className="tabular">
-                <span>Pass <strong style={{ color: "var(--md-on-surface)" }}>{hovered.run.summary.overall.strictPassRate}%</strong></span>
-                <span>Composite <strong style={{ color: "var(--md-on-surface)" }}>{hovered.run.summary.overall.meanComposite}</strong></span>
-                <span>AGS <strong style={{ color: "var(--md-on-surface)" }}>{hovered.run.summary.overall.meanAgs ?? "—"}</strong></span>
-                <span>Cost <strong style={{ color: "var(--md-on-surface)" }}>${hovered.run.estimatedCostUsd.toFixed(4)}</strong></span>
+              <div
+                style={{
+                  display: "grid",
+                  gridTemplateColumns: "1fr 1fr",
+                  gap: "4px 16px",
+                  color: "var(--md-on-surface-variant)",
+                }}
+                className="tabular"
+              >
+                <span>
+                  Pass <strong style={{ color: "var(--md-on-surface)" }}>{hovered.run.summary.overall.strictPassRate}%</strong>
+                </span>
+                <span>
+                  Composite <strong style={{ color: "var(--md-on-surface)" }}>{hovered.run.summary.overall.meanComposite}</strong>
+                </span>
+                <span>
+                  FCS <strong style={{ color: "var(--md-on-surface)" }}>{hovered.run.summary.overall.meanFcs}</strong>
+                </span>
+                <span>
+                  AGS <strong style={{ color: "var(--md-on-surface)" }}>{hovered.run.summary.overall.meanAgs ?? "—"}</strong>
+                </span>
               </div>
             </div>
           )}
 
+          {/* Subtle Zoom Controls */}
           <div className="vals-controls">
-            <IconButton label="放大" onClick={() => setZoom((z) => Math.min(4, z * 1.25))}>
+            <IconButton label="放大 X 轴" onClick={() => setZoom((z) => Math.min(4, z * 1.25))}>
               <ZoomIn size={15} />
             </IconButton>
-            <IconButton label="缩小" onClick={() => setZoom((z) => Math.max(0.5, z / 1.25))}>
+            <IconButton label="缩小 X 轴" onClick={() => setZoom((z) => Math.max(1, z / 1.25))}>
               <ZoomOut size={15} />
             </IconButton>
-            <IconButton label="重置缩放" onClick={() => setZoom(1)}>
+            <IconButton label="重置视角" onClick={() => setZoom(1)}>
               <RotateCcw size={15} />
             </IconButton>
           </div>
         </div>
       </section>
 
+      {/* Restrained 4-Track Breakdown */}
       <section>
-        <h3 style={{ fontSize: 17, fontWeight: 600, letterSpacing: "-0.015em", marginBottom: 16 }}>
-          四大赛道对比
-        </h3>
+        <div
+          style={{
+            display: "flex",
+            justifyContent: "space-between",
+            alignItems: "center",
+            flexWrap: "wrap",
+            gap: 12,
+            marginBottom: 18,
+          }}
+        >
+          <h3 style={{ fontSize: 18, fontWeight: 600, letterSpacing: "-0.015em" }}>
+            四大赛道能力分布
+          </h3>
+          <div style={{ display: "flex", alignItems: "center", gap: 14, flexWrap: "wrap" }}>
+            {visibleRuns.slice(0, 6).map((run) => {
+              const st = modelStyle(run.summary.label);
+              return (
+                <button
+                  key={run.runId}
+                  type="button"
+                  onClick={() => props.onInspectRun(run.runId)}
+                  style={{
+                    display: "inline-flex",
+                    alignItems: "center",
+                    gap: 6,
+                    border: "none",
+                    background: "none",
+                    cursor: "pointer",
+                    fontSize: 12.5,
+                    color: "var(--md-on-surface-variant)",
+                  }}
+                >
+                  <span
+                    style={{
+                      width: 8,
+                      height: 8,
+                      borderRadius: 99,
+                      background: st.color,
+                    }}
+                  />
+                  {run.summary.label}
+                </button>
+              );
+            })}
+          </div>
+        </div>
 
-        <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(260px, 1fr))", gap: 16 }}>
-          {tracks.map((tr) => (
-            <div key={tr} className="tonal-surface" style={{ padding: 20 }}>
-              <div style={{ fontSize: 13.5, fontWeight: 600, marginBottom: 14 }}>
-                {TRACK_LABELS[tr]}
+        <div
+          style={{
+            display: "grid",
+            gridTemplateColumns: "repeat(auto-fit, minmax(240px, 1fr))",
+            gap: 16,
+          }}
+        >
+          {TRACK_META.map((tr) => (
+            <div key={tr.key} className="tonal-surface" style={{ padding: "20px 22px" }}>
+              <div style={{ display: "flex", justifyContent: "space-between", alignItems: "baseline", marginBottom: 16 }}>
+                <span style={{ fontSize: 14, fontWeight: 600 }}>{tr.label}</span>
+                <span style={{ fontSize: 12, color: "var(--md-on-surface-muted)" }}>{tr.sub}</span>
               </div>
+
               <div style={{ display: "flex", flexDirection: "column", gap: 12 }}>
-                {visibleRuns.slice(0, 6).map((run, idx) => {
-                  const t = run.summary.byTrack.find((b) => b.track === tr);
+                {visibleRuns.slice(0, 6).map((run) => {
+                  const t = run.summary.byTrack.find((b) => b.track === tr.key);
                   const val = t?.meanComposite ?? 0;
+                  const st = modelStyle(run.summary.label);
                   return (
-                    <div key={run.runId}>
+                    <div
+                      key={run.runId}
+                      style={{ cursor: "pointer" }}
+                      onClick={() => props.onInspectRun(run.runId)}
+                    >
                       <div
                         style={{
                           display: "flex",
                           justifyContent: "space-between",
                           fontSize: 12.5,
-                          marginBottom: 5,
+                          marginBottom: 6,
                         }}
                       >
                         <span style={{ color: "var(--md-on-surface-variant)" }}>{run.summary.label}</span>
@@ -445,7 +726,7 @@ export function GraphboardView(props: {
                       </div>
                       <div
                         style={{
-                          height: 6,
+                          height: 5,
                           borderRadius: 99,
                           background: "var(--md-surface-container-high)",
                           overflow: "hidden",
@@ -456,7 +737,8 @@ export function GraphboardView(props: {
                             width: `${Math.min(100, val)}%`,
                             height: "100%",
                             borderRadius: 99,
-                            background: barColors[idx % barColors.length],
+                            background: st.color,
+                            transition: "width 240ms var(--md-motion)",
                           }}
                         />
                       </div>
