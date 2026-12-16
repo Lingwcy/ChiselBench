@@ -1,9 +1,9 @@
 "use client";
 
 import { useMemo, useState } from "react";
-import { ArrowUpRight, Code2, Copy, RefreshCw } from "lucide-react";
+import { ArrowUpRight, Code2, Copy, Play, RefreshCw } from "lucide-react";
 import type { RunListItem } from "@/lib/types";
-import { Button, Dialog, IconButton, SegmentedButton, SelectMenu } from "./md3";
+import { Button, Dialog, IconButton, SelectMenu } from "./md3";
 
 type SortKey = "strictPass" | "composite" | "ags" | "tsi" | "cost";
 
@@ -11,21 +11,17 @@ export function LeaderboardView(props: {
   readonly runs: readonly RunListItem[];
   readonly onRefresh: () => void;
   readonly onInspectRun: (runId: string) => void;
+  readonly onOpenRunDialog?: () => void;
   readonly onNotify: (msg: string) => void;
   readonly compact?: boolean;
 }) {
-  const [filter, setFilter] = useState<"all" | "models" | "baselines">("all");
   const [sortBy, setSortBy] = useState<SortKey>("strictPass");
   const [latexOpen, setLatexOpen] = useState(false);
 
-  const filtered = useMemo(() => {
-    const base = props.runs.filter((r) => {
-      if (filter === "models") return !r.isBaseline;
-      if (filter === "baselines") return r.isBaseline;
-      return true;
-    });
-
-    return [...base].sort((a, b) => {
+  // Only real evaluated models belong on the Leaderboard (exclude synthetic sanity baselines)
+  const modelRuns = useMemo(() => {
+    const models = props.runs.filter((r) => !r.isBaseline);
+    return [...models].sort((a, b) => {
       switch (sortBy) {
         case "composite":
           return b.summary.overall.meanComposite - a.summary.overall.meanComposite;
@@ -42,12 +38,12 @@ export function LeaderboardView(props: {
           return b.summary.overall.meanComposite - a.summary.overall.meanComposite;
       }
     });
-  }, [props.runs, filter, sortBy]);
+  }, [props.runs, sortBy]);
 
-  const hasAnyVlm = filtered.some((r) => r.vlmGatedAesthetic !== undefined);
+  const hasAnyVlm = modelRuns.some((r) => r.vlmGatedAesthetic !== undefined);
 
   const latexSnippet = useMemo(() => {
-    const rows = filtered.map((r) => {
+    const rows = modelRuns.map((r) => {
       const o = r.summary.overall;
       const ci = r.stats
         ? `[${r.stats.wilson95CI[0].toFixed(1)}, ${r.stats.wilson95CI[1].toFixed(1)}]`
@@ -66,7 +62,7 @@ export function LeaderboardView(props: {
       "\\end{tabular}",
       "\\end{table*}",
     ].join("\n");
-  }, [filtered]);
+  }, [modelRuns]);
 
   const handleCopyLatex = async () => {
     await navigator.clipboard.writeText(latexSnippet);
@@ -86,21 +82,16 @@ export function LeaderboardView(props: {
           marginBottom: 20,
         }}
       >
-        <h2 style={{ fontSize: props.compact ? 18 : 22, fontWeight: 600, letterSpacing: "-0.02em" }}>
-          Leaderboard
-        </h2>
+        <div style={{ display: "flex", alignItems: "baseline", gap: 10 }}>
+          <h2 style={{ fontSize: props.compact ? 18 : 22, fontWeight: 600, letterSpacing: "-0.02em" }}>
+            Leaderboard
+          </h2>
+          <span style={{ fontSize: 13, color: "var(--md-on-surface-muted)" }} className="tabular">
+            {modelRuns.length} Models
+          </span>
+        </div>
 
-        <div style={{ display: "flex", alignItems: "center", flexWrap: "wrap", gap: 10 }}>
-          <SegmentedButton
-            value={filter}
-            onChange={setFilter}
-            options={[
-              { value: "all", label: `全部 (${props.runs.length})` },
-              { value: "models", label: "模型" },
-              { value: "baselines", label: "基线" },
-            ]}
-          />
-
+        <div style={{ display: "flex", alignItems: "center", flexWrap: "wrap", gap: 8 }}>
           <SelectMenu<SortKey>
             value={sortBy}
             onChange={setSortBy}
@@ -123,12 +114,26 @@ export function LeaderboardView(props: {
         </div>
       </div>
 
-      {filtered.length === 0 ? (
+      {modelRuns.length === 0 ? (
         <div
           className="tonal-surface"
-          style={{ textAlign: "center", padding: "48px 20px", color: "var(--md-on-surface-variant)" }}
+          style={{
+            display: "flex",
+            flexDirection: "column",
+            alignItems: "center",
+            gap: 14,
+            textAlign: "center",
+            padding: "56px 24px",
+            color: "var(--md-on-surface-variant)",
+          }}
         >
-          当前筛选下暂无评测记录。点击右上角「新建评测」即可运行。
+          <p style={{ fontSize: 14 }}>暂无大模型实测记录，发起你的首次评测即可生成榜单。</p>
+          {props.onOpenRunDialog && (
+            <Button variant="filled" size="sm" onClick={props.onOpenRunDialog}>
+              <Play size={13} />
+              新建评测
+            </Button>
+          )}
         </div>
       ) : (
         <div className="table-wrap">
@@ -152,7 +157,7 @@ export function LeaderboardView(props: {
               </tr>
             </thead>
             <tbody>
-              {filtered.map((item, idx) => {
+              {modelRuns.map((item, idx) => {
                 const o = item.summary.overall;
                 const ci = item.stats
                   ? `${item.stats.wilson95CI[0]}–${item.stats.wilson95CI[1]}%`
@@ -250,18 +255,18 @@ export function LeaderboardView(props: {
         open={latexOpen}
         onClose={() => setLatexOpen(false)}
         title="导出 LaTeX 表格"
-        subtitle="可直接粘贴至 NeurIPS / CVPR / ICLR 论文（需 booktabs 宏包）"
+        subtitle="可直接粘贴至论文（需 booktabs 宏包）"
         maxWidth={680}
         footer={
           <>
             <span style={{ fontSize: 12.5, color: "var(--md-on-surface-variant)" }}>
-              共 {filtered.length} 条记录
+              共 {modelRuns.length} 个模型
             </span>
             <div style={{ display: "flex", gap: 8 }}>
               <Button variant="text" onClick={() => setLatexOpen(false)}>
                 关闭
               </Button>
-              <Button variant="filled" onClick={handleCopyLatex}>
+              <Button variant="filled" onClick={handleCopyLatex} disabled={modelRuns.length === 0}>
                 <Copy size={14} />
                 复制代码
               </Button>

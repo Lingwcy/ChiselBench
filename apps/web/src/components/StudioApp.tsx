@@ -1,6 +1,6 @@
 "use client";
 
-import { useCallback, useEffect, useState } from "react";
+import { useCallback, useEffect, useMemo, useState } from "react";
 import type { BenchmarkJob, DatasetOverview, RunListItem } from "@/lib/types";
 import { GraphboardView } from "./GraphboardView";
 import { HeroBanner } from "./HeroBanner";
@@ -19,7 +19,9 @@ export function StudioApp(props: {
   const [dataset, setDataset] = useState<DatasetOverview>(props.initialDataset);
   const [runs, setRuns] = useState<readonly RunListItem[]>(props.initialRuns);
   const [jobs, setJobs] = useState<readonly BenchmarkJob[]>([]);
-  const [selectedRunId, setSelectedRunId] = useState<string>(props.initialRuns[0]?.runId ?? "");
+
+  const initialModelRun = props.initialRuns.find((r) => !r.isBaseline) ?? props.initialRuns[0];
+  const [selectedRunId, setSelectedRunId] = useState<string>(initialModelRun?.runId ?? "");
 
   const [runDialogOpen, setRunDialogOpen] = useState(false);
   const [logsSheetOpen, setLogsSheetOpen] = useState(false);
@@ -47,8 +49,9 @@ export function StudioApp(props: {
       setDataset(data.dataset);
       setRuns(data.runs);
       setJobs(data.jobs);
-      if (!selectedRunId && data.runs[0]) {
-        setSelectedRunId(data.runs[0].runId);
+      if (!selectedRunId) {
+        const firstModel = data.runs.find((r) => !r.isBaseline) ?? data.runs[0];
+        if (firstModel) setSelectedRunId(firstModel.runId);
       }
     } catch {
       // ignore transient poll error
@@ -84,7 +87,8 @@ export function StudioApp(props: {
     setActiveTab("inspector");
   };
 
-  const bestModel = runs.find((r) => !r.isBaseline) ?? runs[0];
+  const modelRuns = useMemo(() => runs.filter((r) => !r.isBaseline), [runs]);
+  const bestModel = modelRuns[0];
 
   return (
     <>
@@ -113,8 +117,8 @@ export function StudioApp(props: {
               </div>
               <span className="stat-dot" aria-hidden="true" />
               <div className="stat-item">
-                <span className="stat-num">{runs.length}</span>
-                <span className="stat-label">本地记录</span>
+                <span className="stat-num">{modelRuns.length}</span>
+                <span className="stat-label">已测模型</span>
               </div>
               {bestModel && (
                 <>
@@ -135,6 +139,7 @@ export function StudioApp(props: {
               compact
               onRefresh={refreshOverview}
               onInspectRun={handleInspectRun}
+              onOpenRunDialog={() => setRunDialogOpen(true)}
               onNotify={notify}
             />
           </>
@@ -145,17 +150,22 @@ export function StudioApp(props: {
             runs={runs}
             onRefresh={refreshOverview}
             onInspectRun={handleInspectRun}
+            onOpenRunDialog={() => setRunDialogOpen(true)}
             onNotify={notify}
           />
         )}
 
         {activeTab === "graphboard" && (
-          <GraphboardView runs={runs} onInspectRun={handleInspectRun} />
+          <GraphboardView
+            runs={runs}
+            onInspectRun={handleInspectRun}
+            onOpenRunDialog={() => setRunDialogOpen(true)}
+          />
         )}
 
         {activeTab === "inspector" && (
           <RunInspectorView
-            runs={runs}
+            runs={modelRuns.length > 0 ? modelRuns : runs}
             selectedRunId={selectedRunId}
             onSelectRunId={setSelectedRunId}
           />
