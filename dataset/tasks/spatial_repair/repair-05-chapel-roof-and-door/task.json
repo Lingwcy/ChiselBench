@@ -1,0 +1,21 @@
+{
+  "id": "repair-05-chapel-roof-and-door",
+  "title": "Repair Chapel Roof Hole & Blocked Entrance",
+  "track": "spatial_repair",
+  "difficulty": "easy",
+  "split": "dev",
+  "prompt": "The stone chapel has two structural defects: a hole punched in its flat roof (causing indoor roof leaks) and cobblestone rubble blocking the south entrance doorway. Patch ONLY the roof hole and clear the doorway obstruction while preserving >=90% of the original building.",
+  "initScriptFile": "init.js",
+  "expectedInitialDefects": {
+    "expectRoofLeaks": true,
+    "expectDoorIssues": true
+  },
+  "constraints": {
+    "minPreservationRecall": 0.9,
+    "minDoors": 1
+  },
+  "reference": {
+    "mode": "patch",
+    "scriptFile": "reference.js"
+  }
+}

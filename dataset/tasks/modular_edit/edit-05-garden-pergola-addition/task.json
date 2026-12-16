@@ -1,0 +1,72 @@
+{
+  "id": "edit-05-garden-pergola-addition",
+  "title": "Modular Garden Pergola Upgrade",
+  "track": "modular_edit",
+  "difficulty": "easy",
+  "split": "dev",
+  "prompt": "The scene has three modules: `shell`, `roof`, and `garden`. Upgrade ONLY the `garden` module (offset [10,0,0]) into a grounded spruce-pillar & oak-leaves pergola with stone path and at least 2 lanterns, while keeping `shell` and `roof` 100% untouched.",
+  "initModules": [
+    {
+      "id": "shell",
+      "offset": [
+        0,
+        0,
+        0
+      ],
+      "scriptFile": "init_modules/shell.js"
+    },
+    {
+      "id": "roof",
+      "offset": [
+        0,
+        6,
+        0
+      ],
+      "scriptFile": "init_modules/roof.js"
+    },
+    {
+      "id": "garden",
+      "offset": [
+        10,
+        0,
+        0
+      ],
+      "scriptFile": "init_modules/garden.js"
+    }
+  ],
+  "constraints": {
+    "minVoxels": 580,
+    "minSpan": [
+      16,
+      8,
+      10
+    ],
+    "requiredElements": [
+      "roof"
+    ],
+    "requiredBlockPatterns": [
+      "leaves",
+      "fence"
+    ],
+    "minLightBlocks": 4,
+    "minPreservationRecall": 0.85,
+    "protectedElementPrefixes": [
+      "shell",
+      "roof"
+    ]
+  },
+  "reference": {
+    "mode": "patch",
+    "modules": [
+      {
+        "id": "garden",
+        "offset": [
+          10,
+          0,
+          0
+        ],
+        "scriptFile": "reference_modules/garden.js"
+      }
+    ]
+  }
+}

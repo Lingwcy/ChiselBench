@@ -1,0 +1,30 @@
+{
+  "id": "sculpt-05-sakura-waterfall-cliff",
+  "title": "Sakura Cliff & Cascading Waterfall",
+  "track": "organic_sculpt",
+  "difficulty": "medium",
+  "split": "dev",
+  "prompt": "Sculpt a grounded stepped stone-and-moss cliff with a cascading water stream emptying into a pond, a grounded cherry blossom tree (`cherry_blossom`) on the upper terrace, and at least 4 lanterns (>=600 voxels, spanning at least 14x10x14, tagged with a `waterfall` element, 0 floating clusters, and AGS >= 45).",
+  "constraints": {
+    "minVoxels": 600,
+    "minSpan": [
+      14,
+      10,
+      14
+    ],
+    "requiredElements": [
+      "waterfall"
+    ],
+    "minUniqueMaterials": 5,
+    "requiredBlockPatterns": [
+      "water",
+      "cherry"
+    ],
+    "minLightBlocks": 4,
+    "minAgsScore": 45
+  },
+  "reference": {
+    "mode": "replace",
+    "scriptFile": "reference.js"
+  }
+}

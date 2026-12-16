@@ -1,0 +1,231 @@
+{
+  "benchmarkName": "ChiselBench",
+  "version": "1.0.0",
+  "generatedAt": "2026-12-16T07:38:46.866Z",
+  "tasks": [
+    {
+      "id": "arch-01-cottage",
+      "track": "arch_gen",
+      "split": "dev",
+      "path": "tasks/arch_gen/arch-01-cottage",
+      "contentHash": "0d15c858c3efb5e1"
+    },
+    {
+      "id": "arch-02-duplex-villa",
+      "track": "arch_gen",
+      "split": "dev",
+      "path": "tasks/arch_gen/arch-02-duplex-villa",
+      "contentHash": "7e6e08660c6e2ac3"
+    },
+    {
+      "id": "arch-03-courtyard-pavilion",
+      "track": "arch_gen",
+      "split": "test",
+      "path": "tasks/arch_gen/arch-03-courtyard-pavilion",
+      "contentHash": "2ba059ddb59a1fb6"
+    },
+    {
+      "id": "arch-04-watchtower-keep",
+      "track": "arch_gen",
+      "split": "test",
+      "path": "tasks/arch_gen/arch-04-watchtower-keep",
+      "contentHash": "ec83e20a11cad6fd"
+    },
+    {
+      "id": "arch-05-blacksmith-forge",
+      "track": "arch_gen",
+      "split": "dev",
+      "path": "tasks/arch_gen/arch-05-blacksmith-forge",
+      "contentHash": "2e04276d140de286"
+    },
+    {
+      "id": "arch-06-glass-conservatory",
+      "track": "arch_gen",
+      "split": "dev",
+      "path": "tasks/arch_gen/arch-06-glass-conservatory",
+      "contentHash": "eeb82719ef744fb6"
+    },
+    {
+      "id": "arch-07-canal-townhouse",
+      "track": "arch_gen",
+      "split": "test",
+      "path": "tasks/arch_gen/arch-07-canal-townhouse",
+      "contentHash": "b9c04c6b4e964665"
+    },
+    {
+      "id": "arch-08-desert-courtyard-riad",
+      "track": "arch_gen",
+      "split": "test",
+      "path": "tasks/arch_gen/arch-08-desert-courtyard-riad",
+      "contentHash": "2162a8e484fc38d7"
+    },
+    {
+      "id": "edit-01-modular-roof-swap",
+      "track": "modular_edit",
+      "split": "dev",
+      "path": "tasks/modular_edit/edit-01-modular-roof-swap",
+      "contentHash": "ffea8f412e1daebb"
+    },
+    {
+      "id": "edit-02-interior-fireplace-and-lighting",
+      "track": "modular_edit",
+      "split": "dev",
+      "path": "tasks/modular_edit/edit-02-interior-fireplace-and-lighting",
+      "contentHash": "98dd755d2dfed3cd"
+    },
+    {
+      "id": "edit-03-porch-canopy-upgrade",
+      "track": "modular_edit",
+      "split": "test",
+      "path": "tasks/modular_edit/edit-03-porch-canopy-upgrade",
+      "contentHash": "18096be4f700bda7"
+    },
+    {
+      "id": "edit-04-library-interior-overhaul",
+      "track": "modular_edit",
+      "split": "test",
+      "path": "tasks/modular_edit/edit-04-library-interior-overhaul",
+      "contentHash": "cb82418598336c4a"
+    },
+    {
+      "id": "edit-05-garden-pergola-addition",
+      "track": "modular_edit",
+      "split": "dev",
+      "path": "tasks/modular_edit/edit-05-garden-pergola-addition",
+      "contentHash": "312fe32c56e6e078"
+    },
+    {
+      "id": "edit-06-attic-dormer-roof",
+      "track": "modular_edit",
+      "split": "dev",
+      "path": "tasks/modular_edit/edit-06-attic-dormer-roof",
+      "contentHash": "4094d835b9e43947"
+    },
+    {
+      "id": "edit-07-balcony-terrace-retrofit",
+      "track": "modular_edit",
+      "split": "test",
+      "path": "tasks/modular_edit/edit-07-balcony-terrace-retrofit",
+      "contentHash": "634f4e1729a40bd4"
+    },
+    {
+      "id": "edit-08-workshop-interior-furnish",
+      "track": "modular_edit",
+      "split": "test",
+      "path": "tasks/modular_edit/edit-08-workshop-interior-furnish",
+      "contentHash": "26abf6bdb0b51bc2"
+    },
+    {
+      "id": "sculpt-01-jade-dragon",
+      "track": "organic_sculpt",
+      "split": "dev",
+      "path": "tasks/organic_sculpt/sculpt-01-jade-dragon",
+      "contentHash": "4dc163d3847dda74"
+    },
+    {
+      "id": "sculpt-02-river-arch-bridge",
+      "track": "organic_sculpt",
+      "split": "dev",
+      "path": "tasks/organic_sculpt/sculpt-02-river-arch-bridge",
+      "contentHash": "a30435e7747d5ad0"
+    },
+    {
+      "id": "sculpt-03-alpine-shrine-grove",
+      "track": "organic_sculpt",
+      "split": "test",
+      "path": "tasks/organic_sculpt/sculpt-03-alpine-shrine-grove",
+      "contentHash": "e5426cf3da97c1e5"
+    },
+    {
+      "id": "sculpt-04-twisting-crystal-spire",
+      "track": "organic_sculpt",
+      "split": "test",
+      "path": "tasks/organic_sculpt/sculpt-04-twisting-crystal-spire",
+      "contentHash": "5e56f18480f2d44b"
+    },
+    {
+      "id": "sculpt-05-sakura-waterfall-cliff",
+      "track": "organic_sculpt",
+      "split": "dev",
+      "path": "tasks/organic_sculpt/sculpt-05-sakura-waterfall-cliff",
+      "contentHash": "2a81e4550601e75c"
+    },
+    {
+      "id": "sculpt-06-ancient-stone-archway",
+      "track": "organic_sculpt",
+      "split": "dev",
+      "path": "tasks/organic_sculpt/sculpt-06-ancient-stone-archway",
+      "contentHash": "d351e7973ac8661d"
+    },
+    {
+      "id": "sculpt-07-coastal-lighthouse-rock",
+      "track": "organic_sculpt",
+      "split": "test",
+      "path": "tasks/organic_sculpt/sculpt-07-coastal-lighthouse-rock",
+      "contentHash": "9f31e11f73df05b4"
+    },
+    {
+      "id": "sculpt-08-zen-lantern-garden",
+      "track": "organic_sculpt",
+      "split": "test",
+      "path": "tasks/organic_sculpt/sculpt-08-zen-lantern-garden",
+      "contentHash": "2ae997e8e6a5cc1f"
+    },
+    {
+      "id": "repair-01-leaky-floating-cabin",
+      "track": "spatial_repair",
+      "split": "dev",
+      "path": "tasks/spatial_repair/repair-01-leaky-floating-cabin",
+      "contentHash": "a7b01e773dbef7cb"
+    },
+    {
+      "id": "repair-02-blocked-door-and-stairs",
+      "track": "spatial_repair",
+      "split": "dev",
+      "path": "tasks/spatial_repair/repair-02-blocked-door-and-stairs",
+      "contentHash": "a3f5d5efc048a5c3"
+    },
+    {
+      "id": "repair-03-schem-cottage-leak",
+      "track": "spatial_repair",
+      "split": "test",
+      "path": "tasks/spatial_repair/repair-03-schem-cottage-leak",
+      "contentHash": "10ed241fe22fc464"
+    },
+    {
+      "id": "repair-04-schem-villa-door",
+      "track": "spatial_repair",
+      "split": "test",
+      "path": "tasks/spatial_repair/repair-04-schem-villa-door",
+      "contentHash": "1ce45c7b75b6226b"
+    },
+    {
+      "id": "repair-05-chapel-roof-and-door",
+      "track": "spatial_repair",
+      "split": "dev",
+      "path": "tasks/spatial_repair/repair-05-chapel-roof-and-door",
+      "contentHash": "194234241b3bfc5a"
+    },
+    {
+      "id": "repair-06-tavern-stairs-and-floating",
+      "track": "spatial_repair",
+      "split": "dev",
+      "path": "tasks/spatial_repair/repair-06-tavern-stairs-and-floating",
+      "contentHash": "668b5ba2ef0e420b"
+    },
+    {
+      "id": "repair-07-schem-forge-defects",
+      "track": "spatial_repair",
+      "split": "test",
+      "path": "tasks/spatial_repair/repair-07-schem-forge-defects",
+      "contentHash": "66fa951cd25684b1"
+    },
+    {
+      "id": "repair-08-schem-manor-defects",
+      "track": "spatial_repair",
+      "split": "test",
+      "path": "tasks/spatial_repair/repair-08-schem-manor-defects",
+      "contentHash": "ba70f8823da4f51d"
+    }
+  ]
+}

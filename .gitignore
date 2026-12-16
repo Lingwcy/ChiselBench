@@ -1,0 +1,18 @@
+# Dependencies
+node_modules/
+
+# Environment & secrets
+.env
+.env.*
+
+# Ad-hoc experiment run directories (keep top-level summary tables)
+runs/*
+!runs/.gitkeep
+!runs/leaderboard.md
+!runs/tables.tex
+
+# OS & editor artifacts
+.DS_Store
+*.log
+__pycache__/
+*.pyc

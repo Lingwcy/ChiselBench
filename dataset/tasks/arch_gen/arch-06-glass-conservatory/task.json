@@ -1,0 +1,34 @@
+{
+  "id": "arch-06-glass-conservatory",
+  "title": "Botanical Glass Conservatory",
+  "track": "arch_gen",
+  "difficulty": "medium",
+  "split": "dev",
+  "prompt": "Build a walkable botanical glass conservatory (~14x12 footprint) with a quartz/stone brick plinth, large framed glass_pane windows on all sides (>=20 glass blocks), a double oak entrance door on the south wall, interior foliage planters and >=5 lanterns (>=75% indoor floor light coverage), and a hip roof tagged `roof`. Ensure 0 floating blocks, 0 roof leaks, and AGS >= 40.",
+  "constraints": {
+    "minVoxels": 550,
+    "minSpan": [
+      13,
+      8,
+      11
+    ],
+    "requiredElements": [
+      "roof"
+    ],
+    "minUniqueMaterials": 5,
+    "requiredBlockPatterns": [
+      "glass",
+      "leaves"
+    ],
+    "minDoors": 2,
+    "minGlassBlocks": 20,
+    "minLightBlocks": 5,
+    "minWalkableCells": 50,
+    "minInteriorLightCoverage": 0.75,
+    "minAgsScore": 40
+  },
+  "reference": {
+    "mode": "replace",
+    "scriptFile": "reference.js"
+  }
+}

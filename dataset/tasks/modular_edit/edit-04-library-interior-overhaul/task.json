@@ -1,0 +1,46 @@
+{
+  "id": "edit-04-library-interior-overhaul",
+  "title": "Modular Library Interior Furnishing & Lighting Overhaul",
+  "track": "modular_edit",
+  "difficulty": "hard",
+  "split": "test",
+  "prompt": "The scene consists of three modules: `shell`, `roof`, and `interior`. Replace ONLY the `interior` module to furnish the hall into a cozy library featuring bookshelves, a reading table with chairs, and distributed lanterns achieving >=80% indoor floor lighting coverage (>=5 light blocks), while keeping `shell` and `roof` 100% untouched. Ensure 0 floating blocks, 0 roof leaks, and unobstructed doorway clearance.",
+  "initModules": [
+    {
+      "id": "shell",
+      "offset": [0, 0, 0],
+      "scriptFile": "init_modules/shell.js"
+    },
+    {
+      "id": "roof",
+      "offset": [0, 7, 0],
+      "scriptFile": "init_modules/roof.js"
+    },
+    {
+      "id": "interior",
+      "offset": [0, 0, 0],
+      "scriptFile": "init_modules/interior.js"
+    }
+  ],
+  "constraints": {
+    "minVoxels": 750,
+    "minSpan": [13, 9, 11],
+    "requiredElements": ["roof"],
+    "requiredBlockPatterns": ["bookshelf"],
+    "minLightBlocks": 5,
+    "minWalkableCells": 50,
+    "minInteriorLightCoverage": 0.8,
+    "minPreservationRecall": 0.85,
+    "protectedElementPrefixes": ["shell", "roof"]
+  },
+  "reference": {
+    "mode": "patch",
+    "modules": [
+      {
+        "id": "interior",
+        "offset": [0, 0, 0],
+        "scriptFile": "reference_modules/interior.js"
+      }
+    ]
+  }
+}

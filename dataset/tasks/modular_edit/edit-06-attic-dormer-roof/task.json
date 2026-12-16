@@ -1,0 +1,71 @@
+{
+  "id": "edit-06-attic-dormer-roof",
+  "title": "Modular Deepslate Hip Roof Replacement",
+  "track": "modular_edit",
+  "difficulty": "hard",
+  "split": "dev",
+  "prompt": "The scene has three modules: `foundation`, `walls`, and `roof`. Replace ONLY the `roof` module (offset [0,6,0]) with a `deepslate_tile_stairs` hip roof with `smooth_quartz` trim and overhang=1, keeping `foundation` and `walls` 100% untouched. Ensure 0 roof leaks and 0 floating blocks.",
+  "initModules": [
+    {
+      "id": "foundation",
+      "offset": [
+        0,
+        0,
+        0
+      ],
+      "scriptFile": "init_modules/foundation.js"
+    },
+    {
+      "id": "walls",
+      "offset": [
+        0,
+        1,
+        0
+      ],
+      "scriptFile": "init_modules/walls.js"
+    },
+    {
+      "id": "roof",
+      "offset": [
+        0,
+        6,
+        0
+      ],
+      "scriptFile": "init_modules/roof.js"
+    }
+  ],
+  "constraints": {
+    "minVoxels": 480,
+    "minSpan": [
+      10,
+      8,
+      10
+    ],
+    "requiredElements": [
+      "roof"
+    ],
+    "requiredBlockPatterns": [
+      "deepslate",
+      "quartz"
+    ],
+    "minPreservationRecall": 0.72,
+    "protectedElementPrefixes": [
+      "foundation",
+      "walls"
+    ]
+  },
+  "reference": {
+    "mode": "patch",
+    "modules": [
+      {
+        "id": "roof",
+        "offset": [
+          0,
+          6,
+          0
+        ],
+        "scriptFile": "reference_modules/roof.js"
+      }
+    ]
+  }
+}

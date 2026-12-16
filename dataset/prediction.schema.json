@@ -1,0 +1,35 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "prediction.schema.json",
+  "title": "ChiselBench Prediction Record (v1.0)",
+  "type": "object",
+  "required": ["instance_id", "model", "submission"],
+  "properties": {
+    "instance_id": { "type": "string", "minLength": 1 },
+    "sample_id": { "type": "integer", "minimum": 0 },
+    "task_hash": { "type": "string" },
+    "model": { "type": "string", "minLength": 1 },
+    "regime": { "type": "string", "enum": ["full_dsl", "primitive_only"] },
+    "feedback": { "type": "string", "enum": ["single_shot", "lint_only", "lint_slice2d"] },
+    "status": { "type": "string", "enum": ["completed", "error"] },
+    "error": { "type": "string" },
+    "turns_used": { "type": "integer", "minimum": 0 },
+    "inspect_calls": { "type": "integer", "minimum": 0 },
+    "undo_calls": { "type": "integer", "minimum": 0 },
+    "prompt_tokens": { "type": "integer", "minimum": 0 },
+    "completion_tokens": { "type": "integer", "minimum": 0 },
+    "latency_ms": { "type": "number", "minimum": 0 },
+    "submission": {
+      "type": "object",
+      "required": ["taskId"],
+      "properties": {
+        "taskId": { "type": "string" },
+        "modelId": { "type": "string" },
+        "mode": { "type": "string", "enum": ["replace", "patch"] },
+        "script": { "type": "string" },
+        "modules": { "type": "array" },
+        "actions": { "type": "array" }
+      }
+    }
+  }
+}

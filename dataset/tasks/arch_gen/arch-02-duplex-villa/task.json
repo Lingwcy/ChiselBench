@@ -1,0 +1,30 @@
+{
+  "id": "arch-02-duplex-villa",
+  "title": "Two-Story Walkable Residence with Interior Staircase",
+  "track": "arch_gen",
+  "difficulty": "medium",
+  "split": "dev",
+  "prompt": "Build a two-story residence (~16x12 footprint, at least 12 blocks tall) with a ground-floor entrance door, an interior walkable staircase connecting the first floor (y=1) to the second floor (y=6) with full headroom, framed windows on both floors, interior lighting on both floors (at least 6 lights), and a sealed pitched roof tagged as `roof`. All doors must be reachable via 3D walkability.",
+  "constraints": {
+    "minVoxels": 1000,
+    "minSpan": [
+      15,
+      11,
+      11
+    ],
+    "requiredElements": [
+      "roof"
+    ],
+    "minUniqueMaterials": 6,
+    "minDoors": 2,
+    "minGlassBlocks": 10,
+    "minLightBlocks": 6,
+    "minStairBlocks": 10,
+    "minWalkableCells": 110,
+    "minInteriorLightCoverage": 0.7
+  },
+  "reference": {
+    "mode": "replace",
+    "scriptFile": "reference.js"
+  }
+}

@@ -1,0 +1,24 @@
+{
+  "id": "repair-02-blocked-door-and-stairs",
+  "title": "Clear Obstructed Doorway & Stair Headroom Collision",
+  "track": "spatial_repair",
+  "difficulty": "medium",
+  "split": "dev",
+  "prompt": "The existing two-story stone hall has two walkability defects: (1) stone blocks obstructing the main doorway on the south wall, and (2) low beams blocking vertical headroom directly above the interior staircase. Clear both obstructions so the doorway and staircase pass all spatial lint checks, while preserving at least 85% of the original hall.",
+  "initScriptFile": "init.js",
+  "expectedInitialDefects": {
+    "expectDoorIssues": true,
+    "expectStairHeadroomIssues": true
+  },
+  "constraints": {
+    "minVoxels": 600,
+    "minDoors": 2,
+    "minStairBlocks": 8,
+    "minWalkableCells": 60,
+    "minPreservationRecall": 0.85
+  },
+  "reference": {
+    "mode": "patch",
+    "scriptFile": "reference.js"
+  }
+}

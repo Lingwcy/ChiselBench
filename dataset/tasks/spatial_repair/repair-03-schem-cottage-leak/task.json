@@ -1,0 +1,22 @@
+{
+  "id": "repair-03-schem-cottage-leak",
+  "title": "Blueprint (.schem) Cottage Roof Leak & Floating Debris Repair",
+  "track": "spatial_repair",
+  "difficulty": "medium",
+  "split": "test",
+  "prompt": "The loaded .schem blueprint has planted architectural defects: a detached floating stone cluster hovering outside the building; an indoor roof leak hole exposing the interior floor to the sky. Use spatial inspection to locate and repair all defects while preserving at least 90% of the original blueprint.",
+  "initBlueprintFile": "init.schem",
+  "expectedInitialDefects": {
+    "expectFloating": true,
+    "expectRoofLeaks": true
+  },
+  "constraints": {
+    "minVoxels": 606,
+    "minDoors": 2,
+    "minPreservationRecall": 0.9
+  },
+  "reference": {
+    "mode": "patch",
+    "scriptFile": "reference.js"
+  }
+}

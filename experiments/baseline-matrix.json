@@ -1,0 +1,22 @@
+{
+  "name": "chiselbench-v1-baseline-ablation",
+  "outputDir": "runs/matrix_baseline",
+  "runs": [
+    {
+      "id": "gold_full_dsl_test",
+      "label": "reference-gold-test",
+      "baseline": "reference",
+      "regime": "full_dsl",
+      "split": "test",
+      "isolated": true,
+      "concurrency": 4
+    },
+    {
+      "id": "naive_full_dsl_test",
+      "label": "naive-box-test",
+      "baseline": "naive",
+      "regime": "full_dsl",
+      "split": "test"
+    }
+  ]
+}

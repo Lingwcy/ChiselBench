@@ -1,0 +1,30 @@
+{
+  "id": "sculpt-06-ancient-stone-archway",
+  "title": "Monumental Mossy Stone Archway",
+  "track": "organic_sculpt",
+  "difficulty": "easy",
+  "split": "dev",
+  "prompt": "Sculpt a grounded monumental stone-and-moss parabolic archway spanning a cobbled walkway (spanning at least 15x11x8 blocks with >=450 voxels). Include a `plinth` element, stone bricks + mossy accents + stairs/walls trim, at least 4 lanterns, 0 floating clusters, and AGS >= 45.",
+  "constraints": {
+    "minVoxels": 450,
+    "minSpan": [
+      15,
+      11,
+      8
+    ],
+    "requiredElements": [
+      "plinth"
+    ],
+    "minUniqueMaterials": 4,
+    "requiredBlockPatterns": [
+      "stone_bricks",
+      "lantern"
+    ],
+    "minLightBlocks": 4,
+    "minAgsScore": 45
+  },
+  "reference": {
+    "mode": "replace",
+    "scriptFile": "reference.js"
+  }
+}

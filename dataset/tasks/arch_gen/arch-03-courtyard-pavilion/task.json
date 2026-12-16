@@ -1,0 +1,23 @@
+{
+  "id": "arch-03-courtyard-pavilion",
+  "title": "Courtyard Timber Study Pavilion (Chinese Curved Roof)",
+  "track": "arch_gen",
+  "difficulty": "medium",
+  "split": "test",
+  "prompt": "Build a walkable East Asian timber courtyard study pavilion (~14x12 footprint) featuring a stone plinth, red/spruce timber walls, a double wooden entrance door on the south wall, framed glass windows on east/west walls, interior lantern lighting (at least 4 light blocks with >=70% indoor floor light coverage), and a `chinese_curved` roof tagged in the `roof` element. Ensure 0 floating blocks, 0 roof leaks, and unobstructed doorway clearance.",
+  "constraints": {
+    "minVoxels": 550,
+    "minSpan": [13, 8, 11],
+    "requiredElements": ["roof"],
+    "minUniqueMaterials": 5,
+    "minDoors": 2,
+    "minGlassBlocks": 8,
+    "minLightBlocks": 4,
+    "minWalkableCells": 55,
+    "minInteriorLightCoverage": 0.7
+  },
+  "reference": {
+    "mode": "replace",
+    "scriptFile": "reference.js"
+  }
+}

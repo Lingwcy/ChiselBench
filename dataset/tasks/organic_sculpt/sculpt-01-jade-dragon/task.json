@@ -1,0 +1,24 @@
+{
+  "id": "sculpt-01-jade-dragon",
+  "title": "Grounded Parametric Jade Dragon Sculpture",
+  "track": "organic_sculpt",
+  "difficulty": "hard",
+  "split": "dev",
+  "prompt": "Sculpt a sinuous, parametric Eastern jade dragon resting on a grounded stone pedestal (spanning at least 20x12x16 blocks with at least 600 voxels). Use multi-material shading (at least 4 block types) and dorsal ridge accents. The sculpture must be fully grounded to the pedestal with 0 floating clusters.",
+  "constraints": {
+    "minVoxels": 600,
+    "minSpan": [
+      20,
+      12,
+      16
+    ],
+    "minUniqueMaterials": 4,
+    "requiredElements": [
+      "plinth"
+    ]
+  },
+  "reference": {
+    "mode": "replace",
+    "scriptFile": "reference.js"
+  }
+}

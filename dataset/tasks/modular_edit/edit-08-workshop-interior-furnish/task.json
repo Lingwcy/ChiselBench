@@ -1,0 +1,73 @@
+{
+  "id": "edit-08-workshop-interior-furnish",
+  "title": "Modular Interior Workshop Furnishing & Lighting",
+  "track": "modular_edit",
+  "difficulty": "hard",
+  "split": "test",
+  "prompt": "The scene has three modules: `shell`, `roof`, and `interior`. Furnish ONLY the `interior` module (offset [1,1,1]) with bookshelves, an oak workbench table, chairs (`oak_stairs`), and distributed lanterns (>=4 light blocks achieving >=80% indoor floor light coverage), keeping `shell` and `roof` 100% untouched and the doorway unobstructed.",
+  "initModules": [
+    {
+      "id": "shell",
+      "offset": [
+        0,
+        0,
+        0
+      ],
+      "scriptFile": "init_modules/shell.js"
+    },
+    {
+      "id": "roof",
+      "offset": [
+        0,
+        6,
+        0
+      ],
+      "scriptFile": "init_modules/roof.js"
+    },
+    {
+      "id": "interior",
+      "offset": [
+        1,
+        1,
+        1
+      ],
+      "scriptFile": "init_modules/interior.js"
+    }
+  ],
+  "constraints": {
+    "minVoxels": 540,
+    "minSpan": [
+      10,
+      8,
+      10
+    ],
+    "requiredElements": [
+      "roof"
+    ],
+    "requiredBlockPatterns": [
+      "bookshelf",
+      "oak_stairs"
+    ],
+    "minLightBlocks": 4,
+    "minInteriorLightCoverage": 0.8,
+    "minPreservationRecall": 0.88,
+    "protectedElementPrefixes": [
+      "shell",
+      "roof"
+    ]
+  },
+  "reference": {
+    "mode": "patch",
+    "modules": [
+      {
+        "id": "interior",
+        "offset": [
+          1,
+          1,
+          1
+        ],
+        "scriptFile": "reference_modules/interior.js"
+      }
+    ]
+  }
+}

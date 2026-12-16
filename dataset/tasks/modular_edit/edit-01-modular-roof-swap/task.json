@@ -1,0 +1,70 @@
+{
+  "id": "edit-01-modular-roof-swap",
+  "title": "Modular Roof Style Conversion (Flat to Chinese Curved)",
+  "track": "modular_edit",
+  "difficulty": "medium",
+  "split": "dev",
+  "prompt": "The scene consists of three modules: `foundation_walls`, `roof`, and `courtyard`. Replace ONLY the `roof` module with a Chinese curved upturned-eave roof (`style: \"chinese_curved\"`) using `dark_prismarine` and `spruce_planks` trim, while keeping `foundation_walls` and `courtyard` 100% untouched. The final scene must have 0 roof leaks and 0 floating blocks.",
+  "initModules": [
+    {
+      "id": "foundation_walls",
+      "offset": [
+        0,
+        0,
+        0
+      ],
+      "scriptFile": "init_modules/foundation_walls.js"
+    },
+    {
+      "id": "roof",
+      "offset": [
+        0,
+        6,
+        0
+      ],
+      "scriptFile": "init_modules/roof.js"
+    },
+    {
+      "id": "courtyard",
+      "offset": [
+        0,
+        0,
+        11
+      ],
+      "scriptFile": "init_modules/courtyard.js"
+    }
+  ],
+  "constraints": {
+    "minVoxels": 650,
+    "minSpan": [
+      13,
+      9,
+      17
+    ],
+    "requiredElements": [
+      "roof"
+    ],
+    "requiredBlockPatterns": [
+      "dark_prismarine"
+    ],
+    "minPreservationRecall": 0.75,
+    "protectedElementPrefixes": [
+      "foundation_walls",
+      "courtyard"
+    ]
+  },
+  "reference": {
+    "mode": "patch",
+    "modules": [
+      {
+        "id": "roof",
+        "offset": [
+          0,
+          6,
+          0
+        ],
+        "scriptFile": "reference_modules/roof.js"
+      }
+    ]
+  }
+}

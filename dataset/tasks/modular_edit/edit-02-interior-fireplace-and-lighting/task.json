@@ -1,0 +1,66 @@
+{
+  "id": "edit-02-interior-fireplace-and-lighting",
+  "title": "Modular Interior Renovation (Fireplace, Furniture & Lighting)",
+  "track": "modular_edit",
+  "difficulty": "medium",
+  "split": "dev",
+  "prompt": "The scene has three modules: `shell`, `roof`, and `interior` (currently empty). Update ONLY the `interior` module to add a stone fireplace along the north interior wall, a dining table with seating, and at least 4 interior light fixtures, while keeping `shell` and `roof` 100% untouched and maintaining walkable access from the south entrance door.",
+  "initModules": [
+    {
+      "id": "shell",
+      "offset": [
+        0,
+        0,
+        0
+      ],
+      "scriptFile": "init_modules/shell.js"
+    },
+    {
+      "id": "roof",
+      "offset": [
+        0,
+        8,
+        0
+      ],
+      "scriptFile": "init_modules/roof.js"
+    },
+    {
+      "id": "interior",
+      "offset": [
+        0,
+        0,
+        0
+      ],
+      "scriptFile": "init_modules/interior.js"
+    }
+  ],
+  "constraints": {
+    "minVoxels": 600,
+    "requiredElements": [
+      "interior",
+      "roof"
+    ],
+    "minLightBlocks": 4,
+    "minDoors": 2,
+    "minWalkableCells": 40,
+    "minPreservationRecall": 0.95,
+    "protectedElementPrefixes": [
+      "shell",
+      "roof"
+    ]
+  },
+  "reference": {
+    "mode": "patch",
+    "modules": [
+      {
+        "id": "interior",
+        "offset": [
+          0,
+          0,
+          0
+        ],
+        "scriptFile": "reference_modules/interior.js"
+      }
+    ]
+  }
+}

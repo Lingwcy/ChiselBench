@@ -1,0 +1,20 @@
+{
+  "id": "sculpt-04-twisting-crystal-spire",
+  "title": "Grounded Helical Crystal Spire Sculpture",
+  "track": "organic_sculpt",
+  "difficulty": "hard",
+  "split": "test",
+  "prompt": "Sculpt a grounded twisting helical crystal spire rising from a circular/square stone plinth (spanning at least 14x20x14 blocks with >=700 voxels). Combine at least 4 distinct materials including amethyst or prismarine blocks and >=6 glowing light blocks (`sea_lantern` / `glowstone`), with a `plinth` element and 0 floating clusters.",
+  "constraints": {
+    "minVoxels": 700,
+    "minSpan": [14, 20, 14],
+    "requiredElements": ["plinth"],
+    "minUniqueMaterials": 4,
+    "minLightBlocks": 6,
+    "requiredBlockPatterns": ["amethyst"]
+  },
+  "reference": {
+    "mode": "replace",
+    "scriptFile": "reference.js"
+  }
+}

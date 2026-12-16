@@ -1,0 +1,72 @@
+{
+  "id": "edit-07-balcony-terrace-retrofit",
+  "title": "Modular Side Terrace & Fence Retrofit",
+  "track": "modular_edit",
+  "difficulty": "medium",
+  "split": "test",
+  "prompt": "The scene has three modules: `shell`, `roof`, and `terrace`. Upgrade ONLY the `terrace` module (offset [10,0,0]) into a raised spruce-plank deck with grounded cobblestone supports, oak_fence perimeter railings, and at least 2 lanterns, keeping `shell` and `roof` 100% untouched.",
+  "initModules": [
+    {
+      "id": "shell",
+      "offset": [
+        0,
+        0,
+        0
+      ],
+      "scriptFile": "init_modules/shell.js"
+    },
+    {
+      "id": "roof",
+      "offset": [
+        0,
+        6,
+        0
+      ],
+      "scriptFile": "init_modules/roof.js"
+    },
+    {
+      "id": "terrace",
+      "offset": [
+        10,
+        0,
+        0
+      ],
+      "scriptFile": "init_modules/terrace.js"
+    }
+  ],
+  "constraints": {
+    "minVoxels": 580,
+    "minSpan": [
+      15,
+      8,
+      10
+    ],
+    "requiredElements": [
+      "roof"
+    ],
+    "requiredBlockPatterns": [
+      "cobblestone",
+      "oak_fence"
+    ],
+    "minLightBlocks": 4,
+    "minPreservationRecall": 0.85,
+    "protectedElementPrefixes": [
+      "shell",
+      "roof"
+    ]
+  },
+  "reference": {
+    "mode": "patch",
+    "modules": [
+      {
+        "id": "terrace",
+        "offset": [
+          10,
+          0,
+          0
+        ],
+        "scriptFile": "reference_modules/terrace.js"
+      }
+    ]
+  }
+}

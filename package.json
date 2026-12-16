@@ -1,0 +1,25 @@
+{
+  "name": "chisel-bench",
+  "version": "1.0.0",
+  "description": "A Verifiable, Data-Driven Benchmark for Programmatic 3D Architectural Reasoning, Spatial Debugging, and Modular Scene Editing",
+  "license": "MIT",
+  "type": "module",
+  "engines": {
+    "node": ">=22.18.0"
+  },
+  "scripts": {
+    "validate": "node --no-warnings --experimental-strip-types src/cli.ts validate",
+    "eval:ref": "node --no-warnings --experimental-strip-types src/cli.ts eval --baseline=reference --isolated --concurrency=4 --run-dir=runs/baseline_reference --export-artifacts",
+    "eval:naive": "node --no-warnings --experimental-strip-types src/cli.ts eval --baseline=naive --run-dir=runs/baseline_naive",
+    "matrix:dry": "node --no-warnings --experimental-strip-types src/cli.ts matrix --config=experiments/baseline-matrix.json --dry-run",
+    "leaderboard": "node --no-warnings --experimental-strip-types src/cli.ts leaderboard --runs-dir=runs --output=runs/leaderboard.md",
+    "export-latex": "node --no-warnings --experimental-strip-types src/cli.ts export-latex --runs-dir=runs --output=runs/tables.tex",
+    "typecheck": "tsc -p tsconfig.json --noEmit",
+    "test": "vitest run chisel-bench.test.ts"
+  },
+  "devDependencies": {
+    "@types/node": "^22.15.0",
+    "typescript": "^5.8.3",
+    "vitest": "^3.1.0"
+  }
+}

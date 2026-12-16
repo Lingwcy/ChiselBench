@@ -1,0 +1,27 @@
+{
+  "id": "sculpt-02-river-arch-bridge",
+  "title": "Eroded River Valley with Graded Pad & Arched Stone Bridge",
+  "track": "organic_sculpt",
+  "difficulty": "hard",
+  "split": "dev",
+  "prompt": "Generate an eroded river-valley terrain (at least 24x24 footprint), grade a level building pad on the west bank, plant a cherry blossom tree beside the pad, and construct a slope-aware arched stone path/bridge with lanterns spanning across the valley to the east bank. Must have 0 floating blocks and at least 5 distinct materials.",
+  "constraints": {
+    "minVoxels": 1500,
+    "minSpan": [
+      25,
+      8,
+      25
+    ],
+    "requiredElements": [
+      "terrain",
+      "flora",
+      "path"
+    ],
+    "minUniqueMaterials": 5,
+    "minLightBlocks": 2
+  },
+  "reference": {
+    "mode": "replace",
+    "scriptFile": "reference.js"
+  }
+}

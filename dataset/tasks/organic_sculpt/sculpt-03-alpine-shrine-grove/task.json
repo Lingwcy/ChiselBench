@@ -1,0 +1,19 @@
+{
+  "id": "sculpt-03-alpine-shrine-grove",
+  "title": "Rolling Hills Cherry-Blossom Shrine Grove",
+  "track": "organic_sculpt",
+  "difficulty": "medium",
+  "split": "test",
+  "prompt": "Generate a natural rolling-hills terrain landscape (~26x26 footprint) with a graded flat shrine plateau, a glowing lantern-lit stone shrine plinth on the plateau, a meandering stone path connecting the valley edge to the shrine, and at least 2 cherry blossom or oak trees. Ensure >=1200 voxels, >=5 unique materials, a `shrine` element, >=4 light blocks, and 0 floating clusters.",
+  "constraints": {
+    "minVoxels": 1200,
+    "minSpan": [24, 10, 24],
+    "requiredElements": ["shrine"],
+    "minUniqueMaterials": 5,
+    "minLightBlocks": 4
+  },
+  "reference": {
+    "mode": "replace",
+    "scriptFile": "reference.js"
+  }
+}

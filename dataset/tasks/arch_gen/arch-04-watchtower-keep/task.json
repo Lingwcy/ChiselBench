@@ -1,0 +1,24 @@
+{
+  "id": "arch-04-watchtower-keep",
+  "title": "Two-Story Stone Watchtower Keep with Internal Staircase",
+  "track": "arch_gen",
+  "difficulty": "hard",
+  "split": "test",
+  "prompt": "Build a walkable two-story medieval stone watchtower keep (~12x12 footprint, height >= 12) with a stone-brick base, south entrance door, an internal staircase connecting ground floor (Y=1) to second floor (Y=6) with unobstructed headroom, framed observation windows on both stories, interior lantern lighting (>=6 light blocks, >=65% indoor light coverage), and a pitched `hip` roof tagged in `roof`. Ensure 0 floating blocks, 0 roof leaks, and 0 stair headroom issues.",
+  "constraints": {
+    "minVoxels": 900,
+    "minSpan": [11, 12, 11],
+    "requiredElements": ["roof"],
+    "minUniqueMaterials": 5,
+    "minDoors": 1,
+    "minGlassBlocks": 8,
+    "minLightBlocks": 6,
+    "minStairBlocks": 8,
+    "minWalkableCells": 70,
+    "minInteriorLightCoverage": 0.65
+  },
+  "reference": {
+    "mode": "replace",
+    "scriptFile": "reference.js"
+  }
+}

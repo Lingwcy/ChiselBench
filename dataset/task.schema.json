@@ -1,0 +1,60 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "task.schema.json",
+  "title": "ChiselBench Task Manifest (v1.0)",
+  "type": "object",
+  "required": ["id", "title", "track", "difficulty", "split", "prompt", "constraints", "reference"],
+  "properties": {
+    "id": { "type": "string", "pattern": "^[a-z0-9][a-z0-9_-]{2,64}$" },
+    "title": { "type": "string", "minLength": 3 },
+    "track": { "type": "string", "enum": ["arch_gen", "spatial_repair", "modular_edit", "organic_sculpt"] },
+    "difficulty": { "type": "string", "enum": ["easy", "medium", "hard"] },
+    "split": { "type": "string", "enum": ["dev", "test"] },
+    "prompt": { "type": "string", "minLength": 15 },
+    "initScriptFile": { "type": "string" },
+    "initBlueprintFile": { "type": "string" },
+    "initModules": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["id", "scriptFile"],
+        "properties": {
+          "id": { "type": "string" },
+          "scriptFile": { "type": "string" },
+          "offset": { "type": "array", "items": { "type": "number" }, "minItems": 3, "maxItems": 3 },
+          "rotationY": { "type": "integer", "enum": [0, 90, 180, 270] }
+        }
+      }
+    },
+    "constraints": {
+      "type": "object",
+      "properties": {
+        "minVoxels": { "type": "integer", "minimum": 0 },
+        "maxVoxels": { "type": "integer", "minimum": 0 },
+        "minSpan": { "type": "array", "items": { "type": "number", "minimum": 1 }, "minItems": 3, "maxItems": 3 },
+        "requiredElements": { "type": "array", "items": { "type": "string" } },
+        "minUniqueMaterials": { "type": "integer", "minimum": 0 },
+        "requiredBlockPatterns": { "type": "array", "items": { "type": "string" } },
+        "minDoors": { "type": "integer", "minimum": 0 },
+        "minGlassBlocks": { "type": "integer", "minimum": 0 },
+        "minLightBlocks": { "type": "integer", "minimum": 0 },
+        "minStairBlocks": { "type": "integer", "minimum": 0 },
+        "minWalkableCells": { "type": "integer", "minimum": 0 },
+        "minInteriorLightCoverage": { "type": "number", "minimum": 0, "maximum": 1 },
+        "allowFloatingElements": { "type": "array", "items": { "type": "string" } },
+        "minPreservationRecall": { "type": "number", "minimum": 0, "maximum": 1 },
+        "protectedElementPrefixes": { "type": "array", "items": { "type": "string" } },
+        "minAgsScore": { "type": "number", "minimum": 0, "maximum": 100 }
+      }
+    },
+    "reference": {
+      "type": "object",
+      "required": ["mode"],
+      "properties": {
+        "mode": { "type": "string", "enum": ["replace", "patch"] },
+        "scriptFile": { "type": "string" },
+        "modules": { "type": "array" }
+      }
+    }
+  }
+}

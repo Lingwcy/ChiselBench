@@ -1,0 +1,30 @@
+{
+  "id": "sculpt-08-zen-lantern-garden",
+  "title": "Zen Pond & Stone-Lantern Garden",
+  "track": "organic_sculpt",
+  "difficulty": "medium",
+  "split": "test",
+  "prompt": "Sculpt a grounded Zen garden landscape (spanning at least 16x10x16 blocks with >=650 voxels) featuring a recessed koi pond (`water`), a curved wooden/stone footbridge over the pond, a grounded cherry blossom tree (`cherry_blossom`), a stepping-stone path, and at least 5 lanterns. Tag the bridge in a `bridge` element, ensure 0 floating clusters, and AGS >= 45.",
+  "constraints": {
+    "minVoxels": 650,
+    "minSpan": [
+      16,
+      10,
+      16
+    ],
+    "requiredElements": [
+      "bridge"
+    ],
+    "minUniqueMaterials": 5,
+    "requiredBlockPatterns": [
+      "water",
+      "cherry"
+    ],
+    "minLightBlocks": 5,
+    "minAgsScore": 45
+  },
+  "reference": {
+    "mode": "replace",
+    "scriptFile": "reference.js"
+  }
+}

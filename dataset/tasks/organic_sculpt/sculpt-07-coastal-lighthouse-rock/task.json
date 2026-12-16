@@ -1,0 +1,30 @@
+{
+  "id": "sculpt-07-coastal-lighthouse-rock",
+  "title": "Coastal Sea-Stack Lighthouse",
+  "track": "organic_sculpt",
+  "difficulty": "hard",
+  "split": "test",
+  "prompt": "Sculpt a grounded coastal sea-stack rock base surrounded by water, topped with a tall red-and-white striped lighthouse tower (spanning at least 14x20x14 blocks with >=800 voxels). Include a `rock_base` element, glass_pane lantern room with >=6 glowstone/sea_lantern blocks, stone stairs or fence trim, 0 floating clusters, and AGS >= 45.",
+  "constraints": {
+    "minVoxels": 800,
+    "minSpan": [
+      14,
+      20,
+      14
+    ],
+    "requiredElements": [
+      "rock_base"
+    ],
+    "minUniqueMaterials": 5,
+    "requiredBlockPatterns": [
+      "water",
+      "glass"
+    ],
+    "minLightBlocks": 6,
+    "minAgsScore": 45
+  },
+  "reference": {
+    "mode": "replace",
+    "scriptFile": "reference.js"
+  }
+}

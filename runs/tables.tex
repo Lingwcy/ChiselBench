@@ -1,0 +1,31 @@
+\begin{table*}[t]
+\centering
+\small
+\caption{ChiselBench v1.0 overall evaluation results with 95\% Wilson confidence intervals.}
+\label{tab:chiselbench-main}
+\begin{tabular}{llrrrrrrrrrr}
+\toprule
+Model / Run & Regime & $N$ & Strict Pass (\%) & 95\% CI & ESR (\%) & TSI & FCS & ELP & AGS & Composite \\
+\midrule
+\texttt{reference-gold} & \texttt{full\_dsl} & 32 & \textbf{100.0} & [89.3, 100.0] & 100.0 & 100.0 & 100.0 & 100.0 & \textbf{78.6} & \textbf{100.0} \\
+\texttt{deepseek-chat} & \texttt{full\_dsl} & 8 & 12.5 & [2.2, 47.1] & 100.0 & 86.9 & 77.7 & 53.8 & 78.3 & 77.4 \\
+\texttt{naive-box-baseline} & \texttt{full\_dsl} & 32 & 0.0 & [0.0, 10.7] & 100.0 & 100.0 & 0.0 & 0.0 & 0.0 & 47.5 \\
+\bottomrule
+\end{tabular}
+\end{table*}
+
+\begin{table*}[t]
+\centering
+\small
+\caption{ChiselBench v1.0 per-track breakdown (Strict Pass \% / Composite).}
+\label{tab:chiselbench-tracks}
+\begin{tabular}{lccccc}
+\toprule
+Model / Run & Arch Gen & Spatial Repair & Modular Edit & Organic Sculpt & Overall \\
+\midrule
+\texttt{naive-box-baseline} & 0.0 / 55.0 & 0.0 / 40.0 & 0.0 / 40.0 & 0.0 / 55.0 & 0.0 / \textbf{47.5} \\
+\texttt{reference-gold} & 100.0 / 100.0 & 100.0 / 100.0 & 100.0 / 100.0 & 100.0 / 100.0 & 100.0 / \textbf{100.0} \\
+\texttt{deepseek-chat} & 0.0 / 74.6 & 0.0 / 77.1 & 0.0 / 80.4 & 50.0 / 77.5 & 12.5 / \textbf{77.4} \\
+\bottomrule
+\end{tabular}
+\end{table*}

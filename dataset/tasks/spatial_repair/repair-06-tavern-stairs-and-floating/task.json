@@ -1,0 +1,23 @@
+{
+  "id": "repair-06-tavern-stairs-and-floating",
+  "title": "Repair Tavern Stair Headroom, Roof Leak & Floating Debris",
+  "track": "spatial_repair",
+  "difficulty": "hard",
+  "split": "dev",
+  "prompt": "The two-story timber tavern has three defects: (1) a low oak beam obstructing stair headroom, (2) a hole in the roof causing sky leaks, and (3) a floating wooden debris cluster above the side yard. Apply minimal patch edits to fix all defects while preserving >=88% of the original tavern.",
+  "initScriptFile": "init.js",
+  "expectedInitialDefects": {
+    "expectFloating": true,
+    "expectRoofLeaks": true,
+    "expectStairHeadroomIssues": true
+  },
+  "constraints": {
+    "minPreservationRecall": 0.88,
+    "minDoors": 1,
+    "minStairBlocks": 4
+  },
+  "reference": {
+    "mode": "patch",
+    "scriptFile": "reference.js"
+  }
+}

@@ -1,0 +1,35 @@
+{
+  "id": "arch-07-canal-townhouse",
+  "title": "Two-Story Brick Canal Townhouse",
+  "track": "arch_gen",
+  "difficulty": "hard",
+  "split": "test",
+  "prompt": "Build a walkable two-story Dutch canal townhouse (~11x13 footprint, height >= 12) with a stone brick foundation, red brick walls, a south entrance door, framed glass windows on both floors (>=14 glass blocks), an interior wooden staircase connecting ground floor (y=1) to the second floor (y=6) with clear headroom, >=6 lanterns (>=70% indoor light coverage), and a steep pitched gable roof in the `roof` element. Ensure 0 floating blocks, 0 roof leaks, 0 stair headroom collisions, and AGS >= 40.",
+  "constraints": {
+    "minVoxels": 800,
+    "minSpan": [
+      11,
+      12,
+      13
+    ],
+    "requiredElements": [
+      "roof"
+    ],
+    "minUniqueMaterials": 6,
+    "requiredBlockPatterns": [
+      "bricks",
+      "stairs"
+    ],
+    "minDoors": 1,
+    "minGlassBlocks": 14,
+    "minLightBlocks": 6,
+    "minStairBlocks": 8,
+    "minWalkableCells": 70,
+    "minInteriorLightCoverage": 0.7,
+    "minAgsScore": 40
+  },
+  "reference": {
+    "mode": "replace",
+    "scriptFile": "reference.js"
+  }
+}

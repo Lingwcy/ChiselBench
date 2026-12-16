@@ -1,0 +1,44 @@
+{
+  "id": "edit-03-porch-canopy-upgrade",
+  "title": "Modular Porch Canopy & Lantern Upgrade",
+  "track": "modular_edit",
+  "difficulty": "medium",
+  "split": "test",
+  "prompt": "The scene has three modules: `shell`, `roof`, and `porch`. Upgrade ONLY the `porch` module into a raised timber deck with spruce fence railings, corner pillars, a flat dark-oak slab canopy overhead, and at least 2 lanterns, while keeping `shell` and `roof` 100% untouched. Ensure 0 floating blocks, 0 roof leaks, and unobstructed entrance doorway clearance.",
+  "initModules": [
+    {
+      "id": "shell",
+      "offset": [0, 0, 0],
+      "scriptFile": "init_modules/shell.js"
+    },
+    {
+      "id": "roof",
+      "offset": [0, 6, 0],
+      "scriptFile": "init_modules/roof.js"
+    },
+    {
+      "id": "porch",
+      "offset": [0, 0, 10],
+      "scriptFile": "init_modules/porch.js"
+    }
+  ],
+  "constraints": {
+    "minVoxels": 680,
+    "minSpan": [11, 8, 15],
+    "requiredElements": ["roof"],
+    "requiredBlockPatterns": ["dark_oak", "fence"],
+    "minLightBlocks": 4,
+    "minPreservationRecall": 0.85,
+    "protectedElementPrefixes": ["shell", "roof"]
+  },
+  "reference": {
+    "mode": "patch",
+    "modules": [
+      {
+        "id": "porch",
+        "offset": [0, 0, 10],
+        "scriptFile": "reference_modules/porch.js"
+      }
+    ]
+  }
+}

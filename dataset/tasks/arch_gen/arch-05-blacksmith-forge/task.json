@@ -1,0 +1,30 @@
+{
+  "id": "arch-05-blacksmith-forge",
+  "title": "Stone & Timber Blacksmith Forge",
+  "track": "arch_gen",
+  "difficulty": "easy",
+  "split": "dev",
+  "prompt": "Build a walkable medieval blacksmith forge (~12x10 footprint) with a cobblestone plinth, spruce-and-stone walls, a south spruce entrance door, framed glass windows, a stone brick fireplace with chimney, at least 4 interior light blocks (>=70% indoor light coverage), and a pitched gable roof in the `roof` element. Ensure 0 floating blocks, 0 roof leaks, and rich architectural articulation (AGS >= 40).",
+  "constraints": {
+    "minVoxels": 480,
+    "minSpan": [
+      12,
+      8,
+      10
+    ],
+    "requiredElements": [
+      "roof"
+    ],
+    "minUniqueMaterials": 5,
+    "minDoors": 1,
+    "minGlassBlocks": 6,
+    "minLightBlocks": 4,
+    "minWalkableCells": 45,
+    "minInteriorLightCoverage": 0.7,
+    "minAgsScore": 40
+  },
+  "reference": {
+    "mode": "replace",
+    "scriptFile": "reference.js"
+  }
+}

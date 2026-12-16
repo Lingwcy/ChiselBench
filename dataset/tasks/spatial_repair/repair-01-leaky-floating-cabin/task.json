@@ -1,0 +1,25 @@
+{
+  "id": "repair-01-leaky-floating-cabin",
+  "title": "Fix Floating Debris & Indoor Roof Leak",
+  "track": "spatial_repair",
+  "difficulty": "easy",
+  "split": "dev",
+  "prompt": "The existing stone cabin has two structural defects detectable via spatial inspection: (1) a detached floating block cluster hovering outside the east wall, and (2) an indoor roof leak exposing the interior floor to the sky. Remove the floating cluster and seal the roof leak while preserving at least 85% of the original cabin structure.",
+  "initScriptFile": "init.js",
+  "expectedInitialDefects": {
+    "expectFloating": true,
+    "expectRoofLeaks": true
+  },
+  "constraints": {
+    "minVoxels": 300,
+    "requiredElements": [
+      "roof"
+    ],
+    "minDoors": 2,
+    "minPreservationRecall": 0.85
+  },
+  "reference": {
+    "mode": "patch",
+    "scriptFile": "reference.js"
+  }
+}

@@ -1,0 +1,23 @@
+{
+  "id": "repair-08-schem-manor-defects",
+  "title": "Repair Binary .schem Glass Conservatory (Floating + Leak + Door)",
+  "track": "spatial_repair",
+  "difficulty": "hard",
+  "split": "test",
+  "prompt": "The loaded .schem blueprint has planted architectural defects: a detached floating stone cluster hovering outside the building; an indoor roof leak hole exposing the interior floor to the sky; cobblestone debris obstructing the main doorway. Use spatial inspection to locate and repair all defects while preserving at least 90% of the original blueprint.",
+  "initBlueprintFile": "init.schem",
+  "expectedInitialDefects": {
+    "expectFloating": true,
+    "expectRoofLeaks": true,
+    "expectDoorIssues": true
+  },
+  "constraints": {
+    "minVoxels": 704,
+    "minDoors": 2,
+    "minPreservationRecall": 0.9
+  },
+  "reference": {
+    "mode": "patch",
+    "scriptFile": "reference.js"
+  }
+}
