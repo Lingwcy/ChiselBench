@@ -3,8 +3,9 @@
 import { useMemo, useState } from "react";
 import { RotateCcw, ZoomIn, ZoomOut } from "lucide-react";
 import type { RunListItem, TrackName } from "@/lib/types";
+import { Button, IconButton, SegmentedButton } from "./md3";
 
-type AxisPreset = "pass_vs_cost" | "composite_vs_cost" | "ags_vs_pass";
+type AxisPreset = "composite_vs_cost" | "pass_vs_cost" | "ags_vs_pass";
 
 type PlotPoint = {
   readonly run: RunListItem;
@@ -18,20 +19,16 @@ function providerBadge(label: string): { text: string; bg: string; fg: string } 
   const lower = label.toLowerCase();
   if (lower.includes("gemini")) return { text: "G", bg: "#e8f0fe", fg: "#1a73e8" };
   if (lower.includes("gpt") || lower.includes("o1") || lower.includes("o3"))
-    return { text: "OA", bg: "#111315", fg: "#ffffff" };
+    return { text: "OA", bg: "#121316", fg: "#ffffff" };
   if (lower.includes("claude")) return { text: "A\\", bg: "#f6dfd4", fg: "#8a3b12" };
   if (lower.includes("deepseek")) return { text: "DS", bg: "#e6f0ff", fg: "#2557d6" };
   if (lower.includes("qwen")) return { text: "QW", bg: "#efe6ff", fg: "#6d28d9" };
   if (lower.includes("reference") || lower.includes("gold"))
-    return { text: "★", bg: "#e6f4ea", fg: "#188038" };
-  if (lower.includes("naive")) return { text: "□", bg: "#f1f3f4", fg: "#5f6368" };
-  return { text: label.slice(0, 2).toUpperCase(), bg: "#e8eaed", fg: "#111315" };
+    return { text: "★", bg: "#e6f4ea", fg: "#137333" };
+  if (lower.includes("naive")) return { text: "□", bg: "#e7eaef", fg: "#5f6368" };
+  return { text: label.slice(0, 2).toUpperCase(), bg: "#e7eaef", fg: "#121316" };
 }
 
-/**
- * Computes the upper-left Pareto frontier (minimize X, maximize Y) for Cost vs Performance,
- * or upper-right frontier (maximize X, maximize Y) for AGS vs Pass.
- */
 function computeParetoIds(
   points: ReadonlyArray<{ readonly id: string; readonly x: number; readonly y: number }>,
   minimizeX: boolean,
@@ -57,9 +54,6 @@ const TRACK_LABELS: Record<TrackName, string> = {
   organic_sculpt: "Organic Sculpt",
 };
 
-/**
- * VALS-inspired Pareto Frontier Graphboard + 4-Track Comparative Bar Chart.
- */
 export function GraphboardView(props: {
   readonly runs: readonly RunListItem[];
   readonly onInspectRun: (runId: string) => void;
@@ -79,14 +73,8 @@ export function GraphboardView(props: {
   const { points, frontierLine, maxX, minY, maxY, bestY, lowestX } = useMemo(() => {
     const raw = visibleRuns.map((run) => {
       const o = run.summary.overall;
-      const x =
-        preset === "ags_vs_pass"
-          ? (o.meanAgs ?? 0)
-          : run.estimatedCostUsd;
-      const y =
-        preset === "composite_vs_cost"
-          ? o.meanComposite
-          : o.strictPassRate;
+      const x = preset === "ags_vs_pass" ? (o.meanAgs ?? 0) : run.estimatedCostUsd;
+      const y = preset === "composite_vs_cost" ? o.meanComposite : o.strictPassRate;
       return { id: run.runId, run, x, y };
     });
 
@@ -99,14 +87,9 @@ export function GraphboardView(props: {
       badge: providerBadge(item.run.summary.label),
     }));
 
-    const frontier = pts
-      .filter((p) => p.isPareto)
-      .sort((a, b) => a.x - b.x);
-
+    const frontier = pts.filter((p) => p.isPareto).sort((a, b) => a.x - b.x);
     const rawMaxX = Math.max(...pts.map((p) => p.x), preset === "ags_vs_pass" ? 100 : 0.1);
     const paddedMaxX = preset === "ags_vs_pass" ? 100 : Math.max(0.05, rawMaxX * 1.25);
-    const computedBestY = pts.length > 0 ? Math.max(...pts.map((p) => p.y)) : 100;
-    const computedLowestX = pts.length > 0 ? Math.min(...pts.map((p) => p.x)) : 0;
 
     return {
       points: pts,
@@ -114,17 +97,17 @@ export function GraphboardView(props: {
       maxX: paddedMaxX / zoom,
       minY: 0,
       maxY: 105,
-      bestY: computedBestY,
-      lowestX: computedLowestX,
+      bestY: pts.length > 0 ? Math.max(...pts.map((p) => p.y)) : 100,
+      lowestX: pts.length > 0 ? Math.min(...pts.map((p) => p.x)) : 0,
     };
   }, [visibleRuns, preset, minimizeX, zoom]);
 
   const W = 980;
-  const H = 470;
-  const padL = 62;
-  const padR = 36;
-  const padT = 36;
-  const padB = 48;
+  const H = 460;
+  const padL = 58;
+  const padR = 32;
+  const padT = 32;
+  const padB = 44;
   const plotW = W - padL - padR;
   const plotH = H - padT - padB;
 
@@ -137,67 +120,48 @@ export function GraphboardView(props: {
   const xTicks = [0, 0.25, 0.5, 0.75, 1].map((t) => t * maxX);
   const yTicks = [0, 25, 50, 75, 100];
 
-  const xAxisTitle =
-    preset === "ags_vs_pass" ? "AGS Architectural Richness (0–100)" : "Estimated Run Cost (USD)";
-  const yAxisTitle =
-    preset === "composite_vs_cost" ? "Composite Score (0–100)" : "Strict Pass Rate (%)";
-
   const tracks: readonly TrackName[] = [
     "arch_gen",
     "spatial_repair",
     "modular_edit",
     "organic_sculpt",
   ];
-
-  const barColors = ["#188038", "#1a73e8", "#a142f4", "#ea4335", "#fbbc04", "#5f6368"];
+  const barColors = ["#137333", "#1a73e8", "#7c3aed", "#d93025", "#e37400", "#5f6368"];
 
   return (
-    <div style={{ display: "flex", flexDirection: "column", gap: 22 }}>
-      <div className="m3-card">
+    <div style={{ display: "flex", flexDirection: "column", gap: 36 }}>
+      <section>
         <div
           style={{
             display: "flex",
             justifyContent: "space-between",
             alignItems: "center",
             flexWrap: "wrap",
-            gap: 12,
-            marginBottom: 16,
+            gap: 14,
+            marginBottom: 18,
           }}
         >
-          <div>
-            <h2 style={{ fontSize: 20, fontWeight: 600 }}>
-              Pareto Frontier Graphboard
-            </h2>
-            <p style={{ fontSize: 13.5, color: "var(--md-on-surface-variant)", marginTop: 3 }}>
-              参考 VALS 帕累托前沿视图：左上角为高性价比高效区（EFFICIENT），绿线连接帕累托最优模型。点击节点可直接下钻报告。
-            </p>
-          </div>
+          <h2 style={{ fontSize: 22, fontWeight: 600, letterSpacing: "-0.02em" }}>
+            Pareto Graphboard
+          </h2>
 
-          <div className="chip-row">
-            <button
-              className={`m3-chip ${preset === "composite_vs_cost" ? "selected" : ""}`}
-              onClick={() => setPreset("composite_vs_cost")}
-            >
-              Composite vs Cost
-            </button>
-            <button
-              className={`m3-chip ${preset === "pass_vs_cost" ? "selected" : ""}`}
-              onClick={() => setPreset("pass_vs_cost")}
-            >
-              Strict Pass % vs Cost
-            </button>
-            <button
-              className={`m3-chip ${preset === "ags_vs_pass" ? "selected" : ""}`}
-              onClick={() => setPreset("ags_vs_pass")}
-            >
-              Strict Pass % vs AGS
-            </button>
-            <button
-              className={`m3-chip ${includeBaselines ? "selected" : ""}`}
+          <div style={{ display: "flex", alignItems: "center", flexWrap: "wrap", gap: 10 }}>
+            <SegmentedButton
+              value={preset}
+              onChange={setPreset}
+              options={[
+                { value: "composite_vs_cost", label: "Composite / Cost" },
+                { value: "pass_vs_cost", label: "Pass % / Cost" },
+                { value: "ags_vs_pass", label: "Pass % / AGS" },
+              ]}
+            />
+            <Button
+              variant={includeBaselines ? "tonal" : "text"}
+              size="sm"
               onClick={() => setIncludeBaselines((v) => !v)}
             >
-              显示离线基线
-            </button>
+              {includeBaselines ? "含基线" : "仅模型"}
+            </Button>
           </div>
         </div>
 
@@ -208,7 +172,6 @@ export function GraphboardView(props: {
             role="img"
             aria-label="ChiselBench Pareto Frontier Graphboard"
           >
-            {/* Quadrants (VALS EFFICIENT / INEFFICIENT) */}
             {minimizeX ? (
               <>
                 <rect
@@ -216,34 +179,33 @@ export function GraphboardView(props: {
                   y={padT}
                   width={midX - padL}
                   height={midY - padT}
-                  fill="rgba(24, 128, 56, 0.08)"
+                  fill="rgba(19, 115, 51, 0.075)"
                 />
                 <text
                   x={midX - 10}
                   y={padT + 18}
                   textAnchor="end"
-                  fill="#188038"
-                  fontSize="11"
+                  fill="#137333"
+                  fontSize="10.5"
                   fontFamily="var(--font-mono)"
                   fontWeight="600"
                   letterSpacing="0.08em"
                 >
                   EFFICIENT
                 </text>
-
                 <rect
                   x={midX}
                   y={midY}
                   width={padL + plotW - midX}
                   height={padT + plotH - midY}
-                  fill="rgba(217, 48, 37, 0.07)"
+                  fill="rgba(197, 34, 31, 0.055)"
                 />
                 <text
                   x={midX + 10}
                   y={padT + plotH - 10}
                   textAnchor="start"
-                  fill="#a50e0e"
-                  fontSize="11"
+                  fill="#9b1c1c"
+                  fontSize="10.5"
                   fontFamily="var(--font-mono)"
                   fontWeight="600"
                   letterSpacing="0.08em"
@@ -258,28 +220,26 @@ export function GraphboardView(props: {
                   y={padT}
                   width={padL + plotW - midX}
                   height={midY - padT}
-                  fill="rgba(24, 128, 56, 0.08)"
+                  fill="rgba(19, 115, 51, 0.075)"
                 />
                 <text
                   x={padL + plotW - 10}
                   y={padT + 18}
                   textAnchor="end"
-                  fill="#188038"
-                  fontSize="11"
+                  fill="#137333"
+                  fontSize="10.5"
                   fontFamily="var(--font-mono)"
                   fontWeight="600"
                   letterSpacing="0.08em"
                 >
-                  HIGH CRAFT + HIGH PASS
+                  HIGH CRAFT
                 </text>
               </>
             )}
 
-            {/* Axes */}
-            <line x1={padL} y1={padT + plotH} x2={padL + plotW} y2={padT + plotH} stroke="#dadce0" />
-            <line x1={padL} y1={padT} x2={padL} y2={padT + plotH} stroke="#dadce0" />
+            <line x1={padL} y1={padT + plotH} x2={padL + plotW} y2={padT + plotH} stroke="rgba(18,19,22,0.12)" />
+            <line x1={padL} y1={padT} x2={padL} y2={padT + plotH} stroke="rgba(18,19,22,0.12)" />
 
-            {/* Reference dashed lines: BEST PERFORMANCE & LOWEST COST */}
             {points.length > 0 && (
               <>
                 <line
@@ -287,7 +247,7 @@ export function GraphboardView(props: {
                   y1={sy(bestY)}
                   x2={padL + plotW}
                   y2={sy(bestY)}
-                  stroke="#9aa0a6"
+                  stroke="rgba(18,19,22,0.22)"
                   strokeDasharray="4 4"
                 />
                 <text
@@ -295,10 +255,10 @@ export function GraphboardView(props: {
                   y={sy(bestY) - 6}
                   textAnchor="end"
                   fill="#5f6368"
-                  fontSize="10.5"
+                  fontSize="10"
                   fontFamily="var(--font-mono)"
                 >
-                  BEST PERFORMANCE ({bestY.toFixed(1)})
+                  BEST {bestY.toFixed(1)}
                 </text>
 
                 {minimizeX && (
@@ -308,7 +268,7 @@ export function GraphboardView(props: {
                       y1={padT}
                       x2={sx(lowestX)}
                       y2={padT + plotH}
-                      stroke="#9aa0a6"
+                      stroke="rgba(18,19,22,0.22)"
                       strokeDasharray="4 4"
                     />
                     <text
@@ -316,7 +276,7 @@ export function GraphboardView(props: {
                       y={padT + plotH - 12}
                       transform={`rotate(-90 ${sx(lowestX) - 6} ${padT + plotH - 12})`}
                       fill="#5f6368"
-                      fontSize="10.5"
+                      fontSize="10"
                       fontFamily="var(--font-mono)"
                     >
                       LOWEST COST
@@ -326,23 +286,20 @@ export function GraphboardView(props: {
               </>
             )}
 
-            {/* Y Ticks */}
             {yTicks.map((tick) => (
-              <g key={tick}>
-                <text
-                  x={padL - 10}
-                  y={sy(tick) + 4}
-                  textAnchor="end"
-                  fill="#5f6368"
-                  fontSize="11"
-                  fontFamily="var(--font-mono)"
-                >
-                  {preset === "composite_vs_cost" ? tick : `${tick}%`}
-                </text>
-              </g>
+              <text
+                key={tick}
+                x={padL - 10}
+                y={sy(tick) + 4}
+                textAnchor="end"
+                fill="#5f6368"
+                fontSize="11"
+                fontFamily="var(--font-mono)"
+              >
+                {preset === "composite_vs_cost" ? tick : `${tick}%`}
+              </text>
             ))}
 
-            {/* X Ticks */}
             {xTicks.map((tick, i) => (
               <text
                 key={i}
@@ -357,39 +314,15 @@ export function GraphboardView(props: {
               </text>
             ))}
 
-            <text
-              x={padL + plotW / 2}
-              y={H - 6}
-              textAnchor="middle"
-              fill="#5f6368"
-              fontSize="11.5"
-              fontWeight="500"
-            >
-              {xAxisTitle}
-            </text>
-            <text
-              x={16}
-              y={padT + plotH / 2}
-              transform={`rotate(-90 16 ${padT + plotH / 2})`}
-              textAnchor="middle"
-              fill="#5f6368"
-              fontSize="11.5"
-              fontWeight="500"
-            >
-              {yAxisTitle}
-            </text>
-
-            {/* Pareto Frontier Polyline */}
             {frontierLine.length > 1 && (
               <polyline
                 fill="none"
-                stroke="#188038"
-                strokeWidth="1.8"
+                stroke="#137333"
+                strokeWidth="1.75"
                 points={frontierLine.map((p) => `${sx(p.x)},${sy(p.y)}`).join(" ")}
               />
             )}
 
-            {/* Model Badges */}
             {points.map((pt) => {
               const cx = sx(pt.x);
               const cy = sy(pt.y);
@@ -407,16 +340,16 @@ export function GraphboardView(props: {
                     y={cy - 15}
                     width={30}
                     height={30}
-                    rx={6}
+                    rx={7}
                     fill={pt.isPareto ? "#ffffff" : pt.badge.bg}
-                    stroke={pt.isPareto ? "#188038" : isHov ? "#1a73e8" : "#dadce0"}
-                    strokeWidth={pt.isPareto || isHov ? 2 : 1.2}
+                    stroke={pt.isPareto ? "#137333" : isHov ? "#1a73e8" : "rgba(18,19,22,0.12)"}
+                    strokeWidth={pt.isPareto || isHov ? 1.8 : 1}
                   />
                   <text
                     x={cx}
                     y={cy + 4}
                     textAnchor="middle"
-                    fill={pt.isPareto ? "#111315" : pt.badge.fg}
+                    fill={pt.isPareto ? "#121316" : pt.badge.fg}
                     fontSize="11"
                     fontWeight="700"
                     fontFamily="var(--font-mono)"
@@ -427,7 +360,7 @@ export function GraphboardView(props: {
                     x={cx}
                     y={cy - 21}
                     textAnchor="middle"
-                    fill="#111315"
+                    fill="#121316"
                     fontSize="11.5"
                     fontWeight={pt.isPareto ? "600" : "500"}
                   >
@@ -444,66 +377,54 @@ export function GraphboardView(props: {
                 position: "absolute",
                 left: 16,
                 bottom: 16,
-                background: "rgba(255,255,255,0.96)",
-                border: "1px solid var(--md-outline)",
-                borderRadius: 14,
+                background: "rgba(255,255,255,0.95)",
+                backdropFilter: "blur(10px)",
+                borderRadius: 16,
                 padding: "12px 16px",
-                boxShadow: "var(--shadow-float)",
-                minWidth: 250,
+                boxShadow: "var(--md-elev-3)",
+                minWidth: 230,
                 fontSize: 12.5,
               }}
             >
-              <div style={{ display: "flex", justifyContent: "space-between", gap: 12, marginBottom: 6 }}>
+              <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", gap: 12, marginBottom: 8 }}>
                 <strong>{hovered.run.summary.label}</strong>
-                {hovered.isPareto && <span className="status-badge status-pass">Pareto Optimal</span>}
+                {hovered.isPareto && <span className="pill pill-pass">Pareto</span>}
               </div>
-              <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: "4px 14px" }} className="tabular">
-                <span>Strict Pass: <strong>{hovered.run.summary.overall.strictPassRate}%</strong></span>
-                <span>Composite: <strong>{hovered.run.summary.overall.meanComposite}</strong></span>
-                <span>AGS: <strong>{hovered.run.summary.overall.meanAgs ?? "—"}</strong></span>
-                <span>Cost: <strong>${hovered.run.estimatedCostUsd.toFixed(4)}</strong></span>
+              <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: "4px 14px", color: "var(--md-on-surface-variant)" }} className="tabular">
+                <span>Pass <strong style={{ color: "var(--md-on-surface)" }}>{hovered.run.summary.overall.strictPassRate}%</strong></span>
+                <span>Composite <strong style={{ color: "var(--md-on-surface)" }}>{hovered.run.summary.overall.meanComposite}</strong></span>
+                <span>AGS <strong style={{ color: "var(--md-on-surface)" }}>{hovered.run.summary.overall.meanAgs ?? "—"}</strong></span>
+                <span>Cost <strong style={{ color: "var(--md-on-surface)" }}>${hovered.run.estimatedCostUsd.toFixed(4)}</strong></span>
               </div>
             </div>
           )}
 
           <div className="vals-controls">
-            <button
-              className="vals-ctrl-btn"
-              title="Zoom In"
-              onClick={() => setZoom((z) => Math.min(4, z * 1.25))}
-            >
+            <IconButton label="放大" onClick={() => setZoom((z) => Math.min(4, z * 1.25))}>
               <ZoomIn size={15} />
-            </button>
-            <button
-              className="vals-ctrl-btn"
-              title="Zoom Out"
-              onClick={() => setZoom((z) => Math.max(0.5, z / 1.25))}
-            >
+            </IconButton>
+            <IconButton label="缩小" onClick={() => setZoom((z) => Math.max(0.5, z / 1.25))}>
               <ZoomOut size={15} />
-            </button>
-            <button className="vals-ctrl-btn" title="Reset Zoom" onClick={() => setZoom(1)}>
+            </IconButton>
+            <IconButton label="重置缩放" onClick={() => setZoom(1)}>
               <RotateCcw size={15} />
-            </button>
+            </IconButton>
           </div>
         </div>
-      </div>
+      </section>
 
-      {/* 4-Track Comparative Bar Chart */}
-      <div className="m3-card">
-        <h3 style={{ fontSize: 17, fontWeight: 600, marginBottom: 6 }}>
-          四大赛道横向对比（Composite Score）
+      <section>
+        <h3 style={{ fontSize: 17, fontWeight: 600, letterSpacing: "-0.015em", marginBottom: 16 }}>
+          四大赛道对比
         </h3>
-        <p style={{ fontSize: 13, color: "var(--md-on-surface-variant)", marginBottom: 18 }}>
-          直观对比不同模型在建筑生成、空间修复、模块化编辑、有机雕塑四大维度的能力短板。
-        </p>
 
         <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(260px, 1fr))", gap: 16 }}>
           {tracks.map((tr) => (
-            <div key={tr} className="m3-card-tonal">
-              <div style={{ fontSize: 13.5, fontWeight: 600, marginBottom: 12 }}>
+            <div key={tr} className="tonal-surface" style={{ padding: 20 }}>
+              <div style={{ fontSize: 13.5, fontWeight: 600, marginBottom: 14 }}>
                 {TRACK_LABELS[tr]}
               </div>
-              <div style={{ display: "flex", flexDirection: "column", gap: 10 }}>
+              <div style={{ display: "flex", flexDirection: "column", gap: 12 }}>
                 {visibleRuns.slice(0, 6).map((run, idx) => {
                   const t = run.summary.byTrack.find((b) => b.track === tr);
                   const val = t?.meanComposite ?? 0;
@@ -514,17 +435,17 @@ export function GraphboardView(props: {
                           display: "flex",
                           justifyContent: "space-between",
                           fontSize: 12.5,
-                          marginBottom: 4,
+                          marginBottom: 5,
                         }}
                       >
-                        <span style={{ fontWeight: 500 }}>{run.summary.label}</span>
+                        <span style={{ color: "var(--md-on-surface-variant)" }}>{run.summary.label}</span>
                         <span className="tabular" style={{ fontWeight: 600 }}>
-                          {t ? `${val.toFixed(1)} (${t.strictPassRate}%)` : "—"}
+                          {t ? val.toFixed(1) : "—"}
                         </span>
                       </div>
                       <div
                         style={{
-                          height: 7,
+                          height: 6,
                           borderRadius: 99,
                           background: "var(--md-surface-container-high)",
                           overflow: "hidden",
@@ -546,7 +467,7 @@ export function GraphboardView(props: {
             </div>
           ))}
         </div>
-      </div>
+      </section>
     </div>
   );
 }

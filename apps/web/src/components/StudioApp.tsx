@@ -3,9 +3,11 @@
 import { useCallback, useEffect, useState } from "react";
 import type { BenchmarkJob, DatasetOverview, RunListItem } from "@/lib/types";
 import { GraphboardView } from "./GraphboardView";
-import { GuidedRunner } from "./GuidedRunner";
 import { HeroBanner } from "./HeroBanner";
+import { JobLogsSheet } from "./JobLogsSheet";
 import { LeaderboardView } from "./LeaderboardView";
+import { Snackbar } from "./md3";
+import { RunBenchmarkDialog } from "./RunBenchmarkDialog";
 import { RunInspectorView } from "./RunInspectorView";
 import { TopNav, type ActiveTab } from "./TopNav";
 
@@ -13,11 +15,25 @@ export function StudioApp(props: {
   readonly initialDataset: DatasetOverview;
   readonly initialRuns: readonly RunListItem[];
 }) {
-  const [activeTab, setActiveTab] = useState<ActiveTab>("guide");
+  const [activeTab, setActiveTab] = useState<ActiveTab>("overview");
   const [dataset, setDataset] = useState<DatasetOverview>(props.initialDataset);
   const [runs, setRuns] = useState<readonly RunListItem[]>(props.initialRuns);
   const [jobs, setJobs] = useState<readonly BenchmarkJob[]>([]);
   const [selectedRunId, setSelectedRunId] = useState<string>(props.initialRuns[0]?.runId ?? "");
+
+  const [runDialogOpen, setRunDialogOpen] = useState(false);
+  const [logsSheetOpen, setLogsSheetOpen] = useState(false);
+  const [snackMsg, setSnackMsg] = useState<string | null>(null);
+
+  const notify = useCallback((msg: string) => {
+    setSnackMsg(msg);
+  }, []);
+
+  useEffect(() => {
+    if (!snackMsg) return;
+    const t = setTimeout(() => setSnackMsg(null), 2600);
+    return () => clearTimeout(t);
+  }, [snackMsg]);
 
   const refreshOverview = useCallback(async () => {
     try {
@@ -50,7 +66,6 @@ export function StudioApp(props: {
   }, [runningCount, refreshOverview]);
 
   const handleQuickValidate = async () => {
-    setActiveTab("guide");
     const res = await fetch("/api/execute", {
       method: "POST",
       headers: { "Content-Type": "application/json" },
@@ -59,6 +74,8 @@ export function StudioApp(props: {
     if (res.ok) {
       const data = (await res.json()) as { job: BenchmarkJob };
       setJobs((prev) => [data.job, ...prev]);
+      setLogsSheetOpen(true);
+      notify("已启动数据集校验");
     }
   };
 
@@ -75,61 +92,51 @@ export function StudioApp(props: {
         activeTab={activeTab}
         onSelectTab={setActiveTab}
         runningCount={runningCount}
-        onQuickValidate={handleQuickValidate}
+        onOpenRunDialog={() => setRunDialogOpen(true)}
+        onOpenLogsSheet={() => setLogsSheetOpen(true)}
       />
 
       <main className="page-shell">
-        {activeTab === "guide" && (
+        {activeTab === "overview" && (
           <>
             <HeroBanner
-              dataset={dataset}
-              runCount={runs.length}
-              onStartGuide={() => {
-                document
-                  .getElementById("guided-runner-anchor")
-                  ?.scrollIntoView({ behavior: "smooth" });
-              }}
+              onStartRun={() => setRunDialogOpen(true)}
               onOpenGraphboard={() => setActiveTab("graphboard")}
             />
 
-            <div className="kpi-grid">
-              <div className="m3-card-tonal">
-                <div className="kpi-label">验证任务规模</div>
-                <div className="kpi-value tabular">{dataset.totalTasks} Tasks</div>
-                <div className="kpi-sub">
-                  {dataset.splits.dev ?? 16} dev + {dataset.splits.test ?? 16} test · 4 大赛道均衡
-                </div>
+            <div className="stat-strip tabular">
+              <div className="stat-item">
+                <span className="stat-num">{dataset.totalTasks}</span>
+                <span className="stat-label">
+                  Tasks（{dataset.splits.dev ?? 16} dev / {dataset.splits.test ?? 16} test）
+                </span>
               </div>
-              <div className="m3-card-tonal">
-                <div className="kpi-label">本地评测记录</div>
-                <div className="kpi-value tabular">{runs.length} Runs</div>
-                <div className="kpi-sub">支持跨模型 Leaderboard 与 McNemar 显著性检验</div>
+              <span className="stat-dot" aria-hidden="true" />
+              <div className="stat-item">
+                <span className="stat-num">{runs.length}</span>
+                <span className="stat-label">本地记录</span>
               </div>
-              <div className="m3-card-tonal">
-                <div className="kpi-label">当前领先模型</div>
-                <div className="kpi-value" style={{ fontSize: 22 }}>
-                  {bestModel ? bestModel.summary.label : "待运行"}
-                </div>
-                <div className="kpi-sub tabular">
-                  {bestModel
-                    ? `Strict Pass ${bestModel.summary.overall.strictPassRate}% · Composite ${bestModel.summary.overall.meanComposite}`
-                    : "运行首个评测后展示"}
-                </div>
-              </div>
-              <div className="m3-card-tonal">
-                <div className="kpi-label">防刷分与美学门禁</div>
-                <div className="kpi-value">AGS + VLM</div>
-                <div className="kpi-sub">几何精致度硬门禁 + 四视图 VLM 分层有效性打分</div>
-              </div>
+              {bestModel && (
+                <>
+                  <span className="stat-dot" aria-hidden="true" />
+                  <div className="stat-item">
+                    <span className="stat-num">{bestModel.summary.label}</span>
+                    <span className="stat-label">
+                      Pass {bestModel.summary.overall.strictPassRate}% · Composite{" "}
+                      {bestModel.summary.overall.meanComposite}
+                    </span>
+                  </div>
+                </>
+              )}
             </div>
 
-            <div id="guided-runner-anchor">
-              <GuidedRunner
-                jobs={jobs}
-                onJobStarted={(job) => setJobs((prev) => [job, ...prev])}
-                onOpenRun={handleInspectRun}
-              />
-            </div>
+            <LeaderboardView
+              runs={runs}
+              compact
+              onRefresh={refreshOverview}
+              onInspectRun={handleInspectRun}
+              onNotify={notify}
+            />
           </>
         )}
 
@@ -138,6 +145,7 @@ export function StudioApp(props: {
             runs={runs}
             onRefresh={refreshOverview}
             onInspectRun={handleInspectRun}
+            onNotify={notify}
           />
         )}
 
@@ -153,6 +161,26 @@ export function StudioApp(props: {
           />
         )}
       </main>
+
+      <RunBenchmarkDialog
+        open={runDialogOpen}
+        onClose={() => setRunDialogOpen(false)}
+        onJobStarted={(job) => {
+          setJobs((prev) => [job, ...prev]);
+          setLogsSheetOpen(true);
+        }}
+        onNotify={notify}
+      />
+
+      <JobLogsSheet
+        open={logsSheetOpen}
+        onClose={() => setLogsSheetOpen(false)}
+        jobs={jobs}
+        onQuickValidate={handleQuickValidate}
+        onOpenRun={handleInspectRun}
+      />
+
+      <Snackbar message={snackMsg} />
     </>
   );
 }

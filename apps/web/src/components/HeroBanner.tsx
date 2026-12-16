@@ -1,17 +1,15 @@
 "use client";
 
 import { useEffect, useRef } from "react";
-import { ArrowRight, BarChart3, Play, ShieldCheck } from "lucide-react";
-import type { DatasetOverview } from "@/lib/types";
+import { ArrowRight, Play } from "lucide-react";
+import { Button } from "./md3";
 import { BrandMark } from "./TopNav";
 
 /**
- * Antigravity-inspired clean white Hero with subtle radial Google-spectrum particle dashes.
+ * Antigravity-inspired open-canvas Hero — zero outer border, subtle radial Google-spectrum dashes.
  */
 export function HeroBanner(props: {
-  readonly dataset?: DatasetOverview;
-  readonly runCount: number;
-  readonly onStartGuide: () => void;
+  readonly onStartRun: () => void;
   readonly onOpenGraphboard: () => void;
 }) {
   const canvasRef = useRef<HTMLCanvasElement | null>(null);
@@ -35,23 +33,26 @@ export function HeroBanner(props: {
     };
 
     const particles: Particle[] = [];
-    for (let i = 0; i < 150; i++) {
-      const angle = (i / 150) * Math.PI * 2 + (i % 7) * 0.08;
-      const radius = 0.28 + ((i * 37) % 100) / 145;
+    for (let i = 0; i < 140; i++) {
+      const angle = (i / 140) * Math.PI * 2 + (i % 7) * 0.08;
+      const radius = 0.32 + ((i * 37) % 100) / 140;
       particles.push({
         angle,
         radius,
-        len: 4 + (i % 5) * 1.4,
-        speed: 0.00018 + (i % 4) * 0.00006,
+        len: 4 + (i % 5) * 1.3,
+        speed: 0.00014 + (i % 4) * 0.00005,
         color: palette[i % palette.length]!,
-        alpha: 0.35 + (i % 5) * 0.1,
+        alpha: 0.28 + (i % 5) * 0.09,
       });
     }
 
     const render = () => {
       const rect = canvas.getBoundingClientRect();
       const dpr = Math.min(window.devicePixelRatio || 1, 2);
-      if (canvas.width !== Math.round(rect.width * dpr) || canvas.height !== Math.round(rect.height * dpr)) {
+      if (
+        canvas.width !== Math.round(rect.width * dpr) ||
+        canvas.height !== Math.round(rect.height * dpr)
+      ) {
         canvas.width = Math.round(rect.width * dpr);
         canvas.height = Math.round(rect.height * dpr);
       }
@@ -60,12 +61,12 @@ export function HeroBanner(props: {
 
       const cx = rect.width * 0.5;
       const cy = rect.height * 0.52;
-      const scale = Math.max(rect.width, rect.height) * 0.55;
+      const scale = Math.max(rect.width, rect.height) * 0.58;
 
       for (const p of particles) {
         p.angle += p.speed;
         const x = cx + Math.cos(p.angle) * p.radius * scale;
-        const y = cy + Math.sin(p.angle) * p.radius * scale * 0.72;
+        const y = cy + Math.sin(p.angle) * p.radius * scale * 0.7;
         const dx = Math.cos(p.angle) * p.len;
         const dy = Math.sin(p.angle) * p.len;
 
@@ -87,45 +88,42 @@ export function HeroBanner(props: {
   }, []);
 
   return (
-    <section className="hero-wrap">
+    <section className="hero-open">
       <canvas ref={canvasRef} className="hero-canvas" />
       <div className="hero-content">
-        <div className="hero-kicker">
-          <BrandMark size={22} />
-          <span>ChiselBench v{props.dataset?.version ?? "1.0.0"}</span>
+        <div
+          style={{
+            display: "inline-flex",
+            alignItems: "center",
+            gap: 8,
+            fontSize: 14,
+            fontWeight: 500,
+            color: "var(--md-on-surface-variant)",
+          }}
+        >
+          <BrandMark size={19} />
+          <span>ChiselBench Studio</span>
         </div>
 
         <h1 className="hero-headline">
           新一代 3D 建筑评测平台，
           <br />
-          助你全速验证模型空间能力
+          助你全速验证空间智能
         </h1>
 
         <p className="hero-subtitle">
-          本地一键运行确定性体素沙箱评测，实时查看多模型 Leaderboard、成本-性能帕累托
-          Graphboard、四视图建筑蓝图与统计显著性对比。
+          本地确定性体素沙箱，支持一键评测、多模型帕累托对比与四视图建筑蓝图审查。
         </p>
 
         <div className="hero-actions">
-          <button className="btn-pill btn-primary" onClick={props.onStartGuide}>
+          <Button variant="filled" size="lg" onClick={props.onStartRun}>
             <Play size={15} />
-            开始引导评测
-          </button>
-          <button className="btn-pill btn-tonal" onClick={props.onOpenGraphboard}>
-            <BarChart3 size={15} />
-            查看 Graphboard
-          </button>
-        </div>
-
-        <div className="hero-pill-bar">
-          <ShieldCheck size={15} color="#188038" />
-          <span>
-            已加载 <strong>{props.dataset?.totalTasks ?? 32}</strong> 题对称数据集（
-            {props.dataset?.splits.dev ?? 16} dev / {props.dataset?.splits.test ?? 16} test ·{" "}
-            {props.dataset?.schemTasks ?? 4} 个 `.schem` 二进制蓝图）· 当前已有{" "}
-            <strong>{props.runCount}</strong> 条评测记录
-          </span>
-          <ArrowRight size={14} />
+            发起本地评测
+          </Button>
+          <Button variant="tonal" size="lg" onClick={props.onOpenGraphboard}>
+            探索 Graphboard
+            <ArrowRight size={15} />
+          </Button>
         </div>
       </div>
     </section>

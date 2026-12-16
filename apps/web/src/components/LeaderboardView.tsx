@@ -1,8 +1,9 @@
 "use client";
 
 import { useMemo, useState } from "react";
-import { ArrowUpRight, Check, Copy, RefreshCw, Trophy } from "lucide-react";
+import { ArrowUpRight, Code2, Copy, RefreshCw } from "lucide-react";
 import type { RunListItem } from "@/lib/types";
+import { Button, Dialog, IconButton, SegmentedButton, SelectMenu } from "./md3";
 
 type SortKey = "strictPass" | "composite" | "ags" | "tsi" | "cost";
 
@@ -10,10 +11,12 @@ export function LeaderboardView(props: {
   readonly runs: readonly RunListItem[];
   readonly onRefresh: () => void;
   readonly onInspectRun: (runId: string) => void;
+  readonly onNotify: (msg: string) => void;
+  readonly compact?: boolean;
 }) {
   const [filter, setFilter] = useState<"all" | "models" | "baselines">("all");
   const [sortBy, setSortBy] = useState<SortKey>("strictPass");
-  const [copiedLatex, setCopiedLatex] = useState(false);
+  const [latexOpen, setLatexOpen] = useState(false);
 
   const filtered = useMemo(() => {
     const base = props.runs.filter((r) => {
@@ -43,7 +46,7 @@ export function LeaderboardView(props: {
 
   const hasAnyVlm = filtered.some((r) => r.vlmGatedAesthetic !== undefined);
 
-  const handleCopyLatex = async () => {
+  const latexSnippet = useMemo(() => {
     const rows = filtered.map((r) => {
       const o = r.summary.overall;
       const ci = r.stats
@@ -51,25 +54,28 @@ export function LeaderboardView(props: {
         : "---";
       return `\\texttt{${r.summary.label.replaceAll("_", "\\_")}} & \\texttt{${r.summary.regime.replaceAll("_", "\\_")}} & ${r.summary.taskCount} & ${o.strictPassRate.toFixed(1)} & ${ci} & ${o.meanTsi.toFixed(1)} & ${o.meanFcs.toFixed(1)} & ${(o.meanElp ?? 0).toFixed(1)} & ${(o.meanAgs ?? 0).toFixed(1)} & \\textbf{${o.meanComposite.toFixed(1)}} \\\\`;
     });
-    const tex = [
+    return [
       "\\begin{table*}[t]",
       "\\centering\\small",
       "\\begin{tabular}{llrrrrrrrr}",
       "\\toprule",
-      "Model / Run & Regime & $N$ & Strict Pass (\\%) & 95\\% CI & TSI & FCS & ELP & AGS & Composite \\\\",
+      "Model & Regime & $N$ & Strict Pass (\\%) & 95\\% CI & TSI & FCS & ELP & AGS & Composite \\\\",
       "\\midrule",
       ...rows,
       "\\bottomrule",
       "\\end{tabular}",
       "\\end{table*}",
     ].join("\n");
-    await navigator.clipboard.writeText(tex);
-    setCopiedLatex(true);
-    setTimeout(() => setCopiedLatex(false), 1800);
+  }, [filtered]);
+
+  const handleCopyLatex = async () => {
+    await navigator.clipboard.writeText(latexSnippet);
+    props.onNotify("已复制 LaTeX 表格代码");
+    setLatexOpen(false);
   };
 
   return (
-    <div className="m3-card">
+    <section className="clean-section">
       <div
         style={{
           display: "flex",
@@ -77,108 +83,97 @@ export function LeaderboardView(props: {
           alignItems: "center",
           flexWrap: "wrap",
           gap: 14,
-          marginBottom: 18,
+          marginBottom: 20,
         }}
       >
-        <div>
-          <h2 style={{ fontSize: 20, fontWeight: 600, display: "flex", alignItems: "center", gap: 8 }}>
-            <Trophy size={19} color="#1a73e8" />
-            ChiselBench Leaderboard
-          </h2>
-          <p style={{ fontSize: 13.5, color: "var(--md-on-surface-variant)", marginTop: 3 }}>
-            汇总本地 `runs/` 下所有模型的严格通过率、95% Wilson 置信区间、AGS 防方盒子分与估算成本。
-          </p>
-        </div>
+        <h2 style={{ fontSize: props.compact ? 18 : 22, fontWeight: 600, letterSpacing: "-0.02em" }}>
+          Leaderboard
+        </h2>
 
-        <div className="chip-row">
-          <button
-            className={`m3-chip ${filter === "all" ? "selected" : ""}`}
-            onClick={() => setFilter("all")}
-          >
-            全部 ({props.runs.length})
-          </button>
-          <button
-            className={`m3-chip ${filter === "models" ? "selected" : ""}`}
-            onClick={() => setFilter("models")}
-          >
-            仅模型实测
-          </button>
-          <button
-            className={`m3-chip ${filter === "baselines" ? "selected" : ""}`}
-            onClick={() => setFilter("baselines")}
-          >
-            仅离线基线
-          </button>
-          <select
-            className="m3-select"
-            style={{ height: 34, fontSize: 13, borderRadius: 9999 }}
+        <div style={{ display: "flex", alignItems: "center", flexWrap: "wrap", gap: 10 }}>
+          <SegmentedButton
+            value={filter}
+            onChange={setFilter}
+            options={[
+              { value: "all", label: `全部 (${props.runs.length})` },
+              { value: "models", label: "模型" },
+              { value: "baselines", label: "基线" },
+            ]}
+          />
+
+          <SelectMenu<SortKey>
             value={sortBy}
-            onChange={(e) => setSortBy(e.target.value as SortKey)}
-          >
-            <option value="strictPass">按 Strict Pass 排序</option>
-            <option value="composite">按 Composite 排序</option>
-            <option value="ags">按 AGS 几何精致度排序</option>
-            <option value="tsi">按 TSI 结构分排序</option>
-            <option value="cost">按 Cost 由低到高</option>
-          </select>
-          <button className="btn-pill btn-outlined btn-sm" onClick={handleCopyLatex}>
-            {copiedLatex ? <Check size={14} color="#188038" /> : <Copy size={14} />}
-            {copiedLatex ? "已复制 LaTeX" : "复制 LaTeX"}
-          </button>
-          <button className="btn-pill btn-tonal btn-sm" onClick={props.onRefresh}>
-            <RefreshCw size={14} />
-            刷新
-          </button>
+            onChange={setSortBy}
+            align="right"
+            options={[
+              { value: "strictPass", label: "Strict Pass 优先" },
+              { value: "composite", label: "Composite 优先" },
+              { value: "ags", label: "AGS 几何分优先" },
+              { value: "tsi", label: "TSI 结构分优先" },
+              { value: "cost", label: "成本由低到高" },
+            ]}
+          />
+
+          <IconButton label="导出 LaTeX 表格" tonal onClick={() => setLatexOpen(true)}>
+            <Code2 size={16} />
+          </IconButton>
+          <IconButton label="刷新记录" tonal onClick={props.onRefresh}>
+            <RefreshCw size={15} />
+          </IconButton>
         </div>
       </div>
 
       {filtered.length === 0 ? (
-        <div className="m3-card-tonal" style={{ textAlign: "center", padding: 36 }}>
-          <p style={{ color: "var(--md-on-surface-variant)" }}>
-            当前筛选条件下暂无评测记录。请前往「评测引导」运行离线基线或大模型评测。
-          </p>
+        <div
+          className="tonal-surface"
+          style={{ textAlign: "center", padding: "48px 20px", color: "var(--md-on-surface-variant)" }}
+        >
+          当前筛选下暂无评测记录。点击右上角「新建评测」即可运行。
         </div>
       ) : (
         <div className="table-wrap">
           <table className="m3-table">
             <thead>
               <tr>
-                <th>#</th>
-                <th>Model / Run</th>
+                <th style={{ width: 42 }}>#</th>
+                <th>Model</th>
                 <th>Regime</th>
                 <th className="num-col">N</th>
-                <th className="num-col">Strict Pass (%)</th>
-                <th className="num-col">95% Wilson CI</th>
-                <th className="num-col">ESR</th>
+                <th className="num-col">Strict Pass</th>
+                <th className="num-col">95% CI</th>
                 <th className="num-col">TSI</th>
                 <th className="num-col">FCS</th>
                 <th className="num-col">ELP</th>
                 <th className="num-col">AGS</th>
                 {hasAnyVlm && <th className="num-col">VLM</th>}
                 <th className="num-col">Composite</th>
-                <th className="num-col">Est. Cost</th>
-                <th></th>
+                <th className="num-col">Cost</th>
+                <th style={{ width: 44 }}></th>
               </tr>
             </thead>
             <tbody>
               {filtered.map((item, idx) => {
                 const o = item.summary.overall;
                 const ci = item.stats
-                  ? `[${item.stats.wilson95CI[0]}%, ${item.stats.wilson95CI[1]}%]`
+                  ? `${item.stats.wilson95CI[0]}–${item.stats.wilson95CI[1]}%`
                   : "—";
                 return (
-                  <tr key={item.runId}>
-                    <td className="tabular" style={{ fontWeight: 600, color: "var(--md-on-surface-variant)" }}>
+                  <tr
+                    key={item.runId}
+                    style={{ cursor: "pointer" }}
+                    onClick={() => props.onInspectRun(item.runId)}
+                  >
+                    <td className="tabular" style={{ color: "var(--md-on-surface-muted)", fontWeight: 500 }}>
                       {idx + 1}
                     </td>
                     <td>
-                      <div style={{ display: "flex", flexDirection: "column", gap: 2 }}>
+                      <div style={{ display: "flex", flexDirection: "column", gap: 1 }}>
                         <span style={{ fontWeight: 600 }}>{item.summary.label}</span>
                         <span
                           style={{
                             fontSize: 12,
                             fontFamily: "var(--font-mono)",
-                            color: "var(--md-on-surface-variant)",
+                            color: "var(--md-on-surface-muted)",
                           }}
                         >
                           {item.runId}
@@ -186,18 +181,18 @@ export function LeaderboardView(props: {
                       </div>
                     </td>
                     <td>
-                      <span className="status-badge status-neutral">{item.summary.regime}</span>
+                      <span className="pill pill-neutral">{item.summary.regime}</span>
                     </td>
                     <td className="num-col">{item.summary.taskCount}</td>
                     <td className="num-col">
                       <div style={{ display: "inline-flex", flexDirection: "column", alignItems: "flex-end", gap: 4 }}>
-                        <strong style={{ color: o.strictPassRate >= 50 ? "#188038" : "var(--md-on-surface)" }}>
+                        <strong style={{ color: o.strictPassRate >= 50 ? "var(--md-accent-green)" : "var(--md-on-surface)" }}>
                           {o.strictPassRate.toFixed(1)}%
                         </strong>
                         <div
                           style={{
-                            width: 72,
-                            height: 5,
+                            width: 64,
+                            height: 4,
                             borderRadius: 99,
                             background: "var(--md-surface-container-high)",
                             overflow: "hidden",
@@ -207,7 +202,8 @@ export function LeaderboardView(props: {
                             style={{
                               width: `${Math.min(100, o.strictPassRate)}%`,
                               height: "100%",
-                              background: o.strictPassRate >= 50 ? "#188038" : "#1a73e8",
+                              borderRadius: 99,
+                              background: o.strictPassRate >= 50 ? "var(--md-accent-green)" : "var(--md-accent-blue)",
                             }}
                           />
                         </div>
@@ -216,7 +212,6 @@ export function LeaderboardView(props: {
                     <td className="num-col" style={{ fontSize: 12.5, color: "var(--md-on-surface-variant)" }}>
                       {ci}
                     </td>
-                    <td className="num-col">{o.esrRate.toFixed(1)}%</td>
                     <td className="num-col">{o.meanTsi.toFixed(1)}</td>
                     <td className="num-col">{o.meanFcs.toFixed(1)}</td>
                     <td className="num-col">{o.meanElp !== undefined ? o.meanElp.toFixed(1) : "—"}</td>
@@ -229,17 +224,19 @@ export function LeaderboardView(props: {
                     <td className="num-col">
                       <strong>{o.meanComposite.toFixed(1)}</strong>
                     </td>
-                    <td className="num-col" style={{ fontFamily: "var(--font-mono)", fontSize: 12.5 }}>
+                    <td className="num-col" style={{ fontFamily: "var(--font-mono)", fontSize: 12.5, color: "var(--md-on-surface-variant)" }}>
                       {item.estimatedCostUsd > 0 ? `$${item.estimatedCostUsd.toFixed(4)}` : "$0.00"}
                     </td>
-                    <td>
-                      <button
-                        className="btn-pill btn-tonal btn-sm"
-                        onClick={() => props.onInspectRun(item.runId)}
+                    <td className="num-col">
+                      <IconButton
+                        label="查看报告"
+                        onClick={(e) => {
+                          e.stopPropagation();
+                          props.onInspectRun(item.runId);
+                        }}
                       >
-                        详情
-                        <ArrowUpRight size={13} />
-                      </button>
+                        <ArrowUpRight size={16} />
+                      </IconButton>
                     </td>
                   </tr>
                 );
@@ -248,6 +245,34 @@ export function LeaderboardView(props: {
           </table>
         </div>
       )}
-    </div>
+
+      <Dialog
+        open={latexOpen}
+        onClose={() => setLatexOpen(false)}
+        title="导出 LaTeX 表格"
+        subtitle="可直接粘贴至 NeurIPS / CVPR / ICLR 论文（需 booktabs 宏包）"
+        maxWidth={680}
+        footer={
+          <>
+            <span style={{ fontSize: 12.5, color: "var(--md-on-surface-variant)" }}>
+              共 {filtered.length} 条记录
+            </span>
+            <div style={{ display: "flex", gap: 8 }}>
+              <Button variant="text" onClick={() => setLatexOpen(false)}>
+                关闭
+              </Button>
+              <Button variant="filled" onClick={handleCopyLatex}>
+                <Copy size={14} />
+                复制代码
+              </Button>
+            </div>
+          </>
+        }
+      >
+        <pre className="code-preview" style={{ whiteSpace: "pre", maxHeight: 360 }}>
+          {latexSnippet}
+        </pre>
+      </Dialog>
+    </section>
   );
 }
