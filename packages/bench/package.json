@@ -1,0 +1,20 @@
+{
+  "name": "@chisel-bench/core",
+  "version": "1.0.0",
+  "description": "ChiselBench v1.0 zero-runtime-dependency 3D architectural reasoning & spatial debugging benchmark harness",
+  "license": "MIT",
+  "type": "module",
+  "engines": {
+    "node": ">=22.18.0"
+  },
+  "scripts": {
+    "validate": "node --no-warnings --experimental-strip-types src/cli.ts validate",
+    "typecheck": "tsc -p tsconfig.json --noEmit",
+    "test": "vitest run chisel-bench.test.ts"
+  },
+  "devDependencies": {
+    "@types/node": "^22.15.0",
+    "typescript": "^5.8.3",
+    "vitest": "^3.1.0"
+  }
+}

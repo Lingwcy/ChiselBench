@@ -401,7 +401,7 @@ async function main(): Promise<void> {
       `${model.replace(/[^a-z0-9_-]+/gi, "_")}_${agentMode}_${regime}_${feedback}`;
     const runDir = path.resolve(
       path.dirname(new URL(import.meta.url).pathname),
-      "../runs",
+      "../../../runs",
       runId,
     );
 
@@ -484,7 +484,7 @@ async function main(): Promise<void> {
   if (command === "leaderboard") {
     const runsDir = flags["runs-dir"]
       ? path.resolve(flags["runs-dir"])
-      : path.resolve(path.dirname(new URL(import.meta.url).pathname), "../runs");
+      : path.resolve(path.dirname(new URL(import.meta.url).pathname), "../../../runs");
     if (!fs.existsSync(runsDir)) {
       console.error(`Runs directory not found: ${runsDir}`);
       process.exit(1);
@@ -603,7 +603,7 @@ async function main(): Promise<void> {
   if (command === "export-latex") {
     const runsDir = flags["runs-dir"]
       ? path.resolve(flags["runs-dir"])
-      : path.resolve(path.dirname(new URL(import.meta.url).pathname), "../runs");
+      : path.resolve(path.dirname(new URL(import.meta.url).pathname), "../../../runs");
     if (!fs.existsSync(runsDir)) {
       console.error(`Runs directory not found: ${runsDir}`);
       process.exit(1);

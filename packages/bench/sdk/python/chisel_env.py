@@ -28,9 +28,11 @@ class ChiselEnv:
         node_bin: str = "node",
     ) -> None:
         self.repo_root = Path(repo_root).resolve()
-        self.cli_path = self.repo_root / "src" / "cli.ts"
+        monorepo_cli = self.repo_root / "packages" / "bench" / "src" / "cli.ts"
+        standalone_cli = self.repo_root / "src" / "cli.ts"
+        self.cli_path = monorepo_cli if monorepo_cli.exists() else standalone_cli
         if not self.cli_path.exists():
-            raise FileNotFoundError(f"ChiselBench CLI not found at {self.cli_path}")
+            raise FileNotFoundError(f"ChiselBench CLI not found at {monorepo_cli} or {standalone_cli}")
 
         self._req_id = 0
         self._proc = subprocess.Popen(

@@ -1,11 +1,14 @@
-# Dependencies
+# Dependencies & builds
 node_modules/
+apps/web/.next/
+apps/web/out/
+*.tsbuildinfo
 
 # Environment & secrets
 .env
 .env.*
 
-# Ad-hoc experiment run directories (keep top-level summary tables)
+# Ad-hoc experiment run directories (keep top-level summary tables & sample runs)
 runs/*
 !runs/.gitkeep
 !runs/leaderboard.md

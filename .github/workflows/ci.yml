@@ -1,4 +1,4 @@
-name: ChiselBench CI
+name: ChiselBench Monorepo CI
 
 on:
   push:
@@ -22,11 +22,14 @@ jobs:
       - name: Dry-run declarative experiment matrix
         run: npm run matrix:dry
 
-      - name: Install devDependencies for typecheck & test suite
+      - name: Install Monorepo workspaces
         run: npm install
 
-      - name: Strict TypeScript typecheck
+      - name: Typecheck benchmark core
         run: npm run typecheck
 
       - name: Run Vitest regression suite
         run: npm test
+
+      - name: Build Next.js Local Studio
+        run: npm run build:web
